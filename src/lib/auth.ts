@@ -50,5 +50,6 @@ export const betterAuthInstance = betterAuth({
       },
     },
   },
-  advanced: { database: { generateId: 'uuid' }, useSecureCookies: process.env.NODE_ENV === 'production' },
+  // The auth tables use text ids with no database default, so ids are made here ("uuid" would leave them to Postgres).
+  advanced: { database: { generateId: () => crypto.randomUUID() }, useSecureCookies: process.env.NODE_ENV === 'production' },
 })
