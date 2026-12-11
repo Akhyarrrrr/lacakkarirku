@@ -2,7 +2,8 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@/lib/db'
 import { authAccounts, authSessions, authUsers, authVerifications } from '@/lib/schema'
-import { APIError } from 'better-auth/api'
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
+import { demoMayNot } from '@/lib/demo-guard'
 import { sendEmail } from '@/lib/email'
 import { isAllowedEmail } from '@/lib/allowlist'
 
@@ -36,6 +37,18 @@ export const betterAuthInstance = betterAuth({
       to: user.email,
       subject: 'Verifikasi email LacakKarirku',
       html: `<p>Selamat datang di LacakKarirku.</p><p><a href="${url}">Verifikasi email</a></p>`,
+    }),
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const demo = process.env.DEMO_EMAIL || ''
+      if (!demo) return
+      const bodyEmail = typeof ctx.body?.email === 'string' ? ctx.body.email : undefined
+      const needsSession = demoMayNot(ctx.path, { sessionEmail: demo }, demo)
+      const sessionEmail = needsSession ? (await getSessionFromCtx(ctx))?.user.email : undefined
+      if (demoMayNot(ctx.path, { sessionEmail, bodyEmail }, demo)) {
+        throw new APIError('FORBIDDEN', { message: 'The demo account cannot be changed.' })
+      }
     }),
   },
   databaseHooks: {

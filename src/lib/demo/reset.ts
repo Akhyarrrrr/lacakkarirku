@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { demoEmail } from '@/lib/demo';
 import { scoreJobsForUser } from '@/lib/fit/run';
 import { normalizeJob } from '@/lib/jobs/normalize';
-import { applications, authUsers, careerProfiles, dismissals, jobs, matches } from '@/lib/schema';
+import { applications, authSessions, authUsers, careerProfiles, dismissals, jobs, matches } from '@/lib/schema';
 import { DEMO_KEYWORDS, DEMO_SKILLS, demoApplications, demoJobs } from './fixtures';
 
 export async function demoUserId(): Promise<string | null> {
@@ -41,6 +41,8 @@ export async function resetDemo(now = new Date()): Promise<boolean> {
     db.delete(applications).where(eq(applications.userId, userId)),
     db.delete(dismissals).where(eq(dismissals.userId, userId)),
     db.delete(matches).where(eq(matches.userId, userId)),
+    // Visitors start fresh each day; yesterday's demo sessions end.
+    db.delete(authSessions).where(eq(authSessions.userId, userId)),
     db
       .insert(careerProfiles)
       .values({ userId, keywords: DEMO_KEYWORDS, locations: ['Indonesia', 'Remote'], skills: DEMO_SKILLS, targetLevel: 'junior' })
