@@ -57,11 +57,10 @@ export function isSafeUrl(url: string): boolean {
 }
 
 export type Lookup = (host: string) => Promise<{ address: string; family: number }[]>;
-const systemLookup: Lookup = (host) => dnsLookup(host, { all: true });
+export const systemLookup: Lookup = (host) => dnsLookup(host, { all: true });
 
 /**
  * Resolves the URL's host and throws when it is unsafe or any address is private.
- * shortcut: the check and the later connect resolve separately (DNS rebinding window); pin the socket to the checked IP if links ever come from strangers.
  */
 export async function assertPublicHost(url: string, lookup: Lookup = systemLookup): Promise<void> {
   if (!isSafeUrl(url)) throw new Error('unsafe url');

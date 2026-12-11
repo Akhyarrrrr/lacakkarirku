@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const title = text(body, 'title', 300);
   if (!title) return NextResponse.json({ error: 'Add the job title' }, { status: 400 });
 
-  const source = text(body, 'source', 60) || inferJobSource(link);
+  const source = inferJobSource(link);
   const description = [text(body, 'description'), text(body, 'requirements')].filter(Boolean).join('\n\n');
   const raw: RawJob = {
     source,
@@ -44,8 +44,14 @@ export async function POST(request: Request) {
   const normalized = normalizeJob(raw);
   if (!normalized) return NextResponse.json({ error: 'This job is missing a title, company or link' }, { status: 400 });
 
-  await ingestJobs(source, 'manual', [raw]);
-  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.fingerprint, normalized.fingerprint));
+  // A job someone else's collector already found is used as it is: one user's typing never rewrites a shared row.
+  const findJob = () =>
+    db.select({ id: jobs.id }).from(jobs).where(and(eq(jobs.fingerprint, normalized.fingerprint), eq(jobs.isDemo, false)));
+  let [job] = await findJob();
+  if (!job) {
+    await ingestJobs(source, 'manual', [raw]);
+    [job] = await findJob();
+  }
   if (!job) return NextResponse.json({ error: 'The job could not be saved, try again' }, { status: 500 });
 
   await db.insert(applications).values({ userId, jobId: job.id, status: 'Saved' }).onConflictDoNothing();
