@@ -1,27 +1,14 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, type NextRequest } from 'next/server';
-
-const publicPrefixes = [
-  '/',
-  '/sign-in',
-  '/sign-up',
-  '/forgot-password',
-  '/reset-password',
-  '/api/auth',
-  '/api/cron/',
-  '/api/ingest/',
-];
+import { gate } from '@/lib/route-gate';
 
 export default function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  const isPublic = path === '/' || publicPrefixes.slice(1).some((prefix) => path.startsWith(prefix));
-  if (!isPublic && !getSessionCookie(request)) {
-    const login = new URL('/sign-in', request.url);
-    if (path === '/dashboard' || path.startsWith('/dashboard/'))
-      login.searchParams.set('next', path + request.nextUrl.search);
-    return NextResponse.redirect(login);
-  }
-  return NextResponse.next();
+  const result = gate(request.nextUrl.pathname, request.nextUrl.search, Boolean(getSessionCookie(request)));
+  if (result === 'next') return NextResponse.next();
+  if (result === 'unauthorized') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+  const login = new URL('/sign-in', request.url);
+  if (result.signIn) login.searchParams.set('next', result.signIn);
+  return NextResponse.redirect(login);
 }
 
 export const config = {
