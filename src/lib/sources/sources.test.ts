@@ -100,3 +100,39 @@ test('a failing source is recorded and does not stop the others', async () => {
   assert.equal(recorded.find((r) => r.source === 'Broken')?.error, 'Cloudflare 403');
   assert.deepEqual(ingested, ['Good']);
 });
+
+import { filterAts, mapAshby, mapGreenhouse, mapLever } from './ats';
+
+test('Greenhouse board maps with company name and location', () => {
+  const jobs = mapGreenhouse(json('greenhouse.json'), 'GitLab');
+  assertJobs(jobs);
+  assert.ok(jobs.every((j) => j.company === 'GitLab' && typeof j.location === 'string'));
+});
+
+test('Lever board maps hosted links and locations', () => {
+  const jobs = mapLever(json('lever.json'), 'Palantir');
+  assertJobs(jobs);
+  assert.match(jobs[0].link, /^https:\/\/jobs\.lever\.co\//);
+  assert.ok(jobs[0].location);
+});
+
+test('Ashby board marks remote postings', () => {
+  const jobs = mapAshby(json('ashby.json'), 'Linear');
+  assertJobs(jobs);
+  assert.ok(jobs.some((j) => /Remote/.test(j.location ?? '')));
+});
+
+test('board filter keeps remote engineering roles and drops sales and onsite abroad', () => {
+  const job = (title: string, location: string): RawJob => ({ source: 'Greenhouse', title, company: 'c', link: 'https://c.com', location });
+  const kept = filterAts(
+    [
+      job('Account Executive', 'Remote'),
+      job('Senior Frontend Engineer', 'Remote - APAC'),
+      job('Frontend Engineer', 'San Francisco, CA'),
+      job('React Developer', 'Jakarta, Indonesia'),
+      job('Frontend Developer', ''),
+    ],
+    profile,
+  );
+  assert.deepEqual(kept.map((j) => j.title), ['Senior Frontend Engineer', 'React Developer', 'Frontend Developer']);
+});

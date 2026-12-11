@@ -7,6 +7,7 @@ import { kalibrrSource } from './kalibrr';
 import { remoteOkSource } from './remoteok';
 import { remotiveSource } from './remotive';
 import { wwrSource } from './wwr';
+import { atsSource } from './ats';
 
 export const serverSources: SourceAdapter[] = [
   remotiveSource,
@@ -16,6 +17,7 @@ export const serverSources: SourceAdapter[] = [
   himalayasSource,
   kalibrrSource,
   deallsSource,
+  atsSource,
 ];
 
 export async function runSources(
