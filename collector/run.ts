@@ -1,0 +1,34 @@
+// Laptop collector: sources that need a home IP or local tools. Run by Task Scheduler every 2 hours.
+import { config } from 'dotenv';
+
+config({ path: '.env.local', quiet: true });
+config({ quiet: true });
+
+const stamp = () => new Date().toISOString();
+
+async function step(name: string, fn: () => Promise<unknown>) {
+  try {
+    const result = await fn();
+    console.log(`${stamp()} ${name}: ${typeof result === 'number' ? result : 'done'}`);
+  } catch (e) {
+    console.error(`${stamp()} ${name} failed: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
+async function main() {
+  const { getSearchProfile } = await import('../src/lib/profile');
+  const { runSources } = await import('../src/lib/sources');
+  const { linkedinSource } = await import('./linkedin');
+  const { glintsSource } = await import('./glints');
+  const { redditSource } = await import('./reddit');
+  const { checkLiveness } = await import('./liveness');
+
+  console.log(`${stamp()} collector start`);
+  await step('sources', async () => runSources([linkedinSource, glintsSource, redditSource], await getSearchProfile()));
+  await step('liveness', () => checkLiveness());
+  console.log(`${stamp()} collector end`);
+}
+
+main()
+  .catch((e) => console.error(`${stamp()} collector crashed:`, e))
+  .finally(() => process.exit(0));

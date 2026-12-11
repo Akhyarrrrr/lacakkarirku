@@ -46,3 +46,6 @@ next-env.d.ts
 # archived prototype build output
 /preview/
 /.superpowers/
+
+# laptop collector output
+/collector/collector.log

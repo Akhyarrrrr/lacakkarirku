@@ -10,10 +10,10 @@ export async function expireJobs(now = new Date()): Promise<{ deactivated: numbe
   const deactivated = await db.execute(sql`
     update jobs set is_active = false, updated_at = ${now}
     where is_active = true and is_demo = false
-      and (last_seen_at < ${staleBefore} or live_status = 'closed')
+      and (last_seen_at < ${staleBefore.toISOString()} or live_status = 'closed')
     returning id`);
   const doomed = sql`select id from jobs j
-    where j.is_active = false and j.is_demo = false and j.last_seen_at < ${deleteBefore}
+    where j.is_active = false and j.is_demo = false and j.last_seen_at < ${deleteBefore.toISOString()}
       and not exists (select 1 from applications a where a.job_id = j.id)`;
   const [, deleted] = await db.batch([
     db.execute(sql`delete from matches where job_id in (${doomed})`),
