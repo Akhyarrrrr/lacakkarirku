@@ -1,31 +1,92 @@
-'use client'
-import { useState } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { authClient } from '@/lib/auth-client'
-import { dashboardReturn } from '@/lib/dashboard-return'
+'use client';
 
-export default function AuthForm({ mode }: Readonly<{ mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset' }>) {
-  const router = useRouter(), searchParams = useSearchParams()
-  const [loading, setLoading] = useState(false), [message, setMessage] = useState('')
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { authClient } from '@/lib/auth-client';
+import { dashboardReturn } from '@/lib/dashboard-return';
+
+type Mode = 'sign-in' | 'sign-up' | 'forgot' | 'reset';
+
+const TITLES: Record<Mode, string> = { 'sign-in': 'Sign in', 'sign-up': 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password' };
+const BUTTONS: Record<Mode, string> = { 'sign-in': 'Sign in', 'sign-up': 'Create account', forgot: 'Send reset link', reset: 'Save password' };
+
+export default function AuthForm({ mode }: Readonly<{ mode: Mode }>) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    mode === 'sign-in' && searchParams.get('demo') === 'off' ? { ok: false, text: 'The demo is not available right now.' } : null,
+  );
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setLoading(true); setMessage('')
-    const data = new FormData(event.currentTarget), email = String(data.get('email') || '').trim(), password = String(data.get('password') || ''), name = String(data.get('name') || '').trim()
+    event.preventDefault();
+    setLoading(true);
+    setMessage(null);
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get('email') || '').trim();
+    const password = String(data.get('password') || '');
+    const name = String(data.get('name') || '').trim();
     try {
-      if (mode === 'sign-in') { const next = dashboardReturn(searchParams.get('next')); const r = await authClient.signIn.email({ email, password, callbackURL: next }); if (r.error) throw new Error(r.error.message); router.push(next); router.refresh() }
-      else if (mode === 'sign-up') { const r = await authClient.signUp.email({ name, email, password, callbackURL: '/dashboard' }); if (r.error) throw new Error(r.error.message); setMessage('Akun dibuat. Periksa email untuk verifikasi sebelum masuk.') }
-      else if (mode === 'forgot') { const r = await authClient.requestPasswordReset({ email, redirectTo: '/reset-password' }); if (r.error) throw new Error(r.error.message); setMessage('Jika email terdaftar, tautan reset sudah dikirim.') }
-      else { const r = await authClient.resetPassword({ newPassword: password, token: searchParams.get('token') || '' }); if (r.error) throw new Error(r.error.message); setMessage('Password berhasil diperbarui. Silakan masuk.') }
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Permintaan gagal.') } finally { setLoading(false) }
+      if (mode === 'sign-in') {
+        const next = dashboardReturn(searchParams.get('next'));
+        const r = await authClient.signIn.email({ email, password, callbackURL: next });
+        if (r.error) throw new Error(r.error.status === 403 ? 'Verify your email first: check your inbox for the link.' : 'That email and password do not match.');
+        router.push(next);
+        router.refresh();
+        return;
+      }
+      if (mode === 'sign-up') {
+        const r = await authClient.signUp.email({ name, email, password, callbackURL: '/dashboard' });
+        if (r.error) throw new Error(r.error.message || 'Could not create the account.');
+        setMessage({ ok: true, text: 'Account created. Open the link in your email to verify it, then sign in.' });
+      } else if (mode === 'forgot') {
+        const r = await authClient.requestPasswordReset({ email, redirectTo: '/reset-password' });
+        if (r.error) throw new Error(r.error.message || 'Could not send the link.');
+        setMessage({ ok: true, text: 'If that email has an account, a reset link is on its way.' });
+      } else {
+        const r = await authClient.resetPassword({ newPassword: password, token: searchParams.get('token') || '' });
+        if (r.error) throw new Error(r.error.message || 'The link has expired. Ask for a new one.');
+        setMessage({ ok: true, text: 'Password saved. You can sign in now.' });
+      }
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : 'Something went wrong. Try again.' });
+    } finally {
+      setLoading(false);
+    }
   }
-  const title = mode === 'sign-in' ? 'Masuk' : mode === 'sign-up' ? 'Buat akun' : mode === 'forgot' ? 'Lupa password' : 'Reset password'
-  return <form onSubmit={submit} className="card w-full max-w-md space-y-5" aria-label={title}>
-    <div><h1 className="text-3xl font-bold font-fraunces text-navy">{title}</h1><p className="mt-2 text-sm text-gray-600">LacakKarirku public beta</p></div>
-    {mode === 'sign-up' && <label className="block text-sm font-bold text-navy">Nama<input name="name" required autoComplete="name" className="input mt-2 min-h-11 w-full" /></label>}
-    {mode !== 'reset' && <label className="block text-sm font-bold text-navy">Email<input name="email" type="email" required autoComplete="email" className="input mt-2 min-h-11 w-full" /></label>}
-    {(mode === 'sign-in' || mode === 'sign-up' || mode === 'reset') && <label className="block text-sm font-bold text-navy">Password<input name="password" type="password" minLength={8} maxLength={128} required autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'} className="input mt-2 min-h-11 w-full" /></label>}
-    <button disabled={loading} className="btn-primary min-h-12 w-full disabled:opacity-60">{loading ? 'Memproses…' : title}</button>
-    {message && <p role="status" className="rounded-lg bg-primary/5 p-3 text-sm font-semibold text-navy">{message}</p>}
-    <div className="flex justify-between text-sm font-semibold text-primary">{mode === 'sign-in' && <><Link href="/forgot-password">Lupa password?</Link><Link href="/sign-up">Daftar</Link></>}{mode !== 'sign-in' && <Link href="/sign-in">Kembali ke login</Link>}</div>
-  </form>
+
+  return (
+    <div className="w-full max-w-sm">
+      <Link href="/" className="head text-xl">LacakKarirku</Link>
+      <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
+      <form onSubmit={submit} className="mt-8 flex flex-col gap-4" aria-labelledby="auth-title">
+        <h1 id="auth-title" className="head text-[length:var(--text-2xl)]">{TITLES[mode]}</h1>
+        {mode === 'sign-up' && (
+          <label className="block">
+            <span className="label">Name</span>
+            <input name="name" required autoComplete="name" className="field" />
+          </label>
+        )}
+        {mode !== 'reset' && (
+          <label className="block">
+            <span className="label">Email</span>
+            <input name="email" type="email" required autoComplete="email" inputMode="email" className="field" />
+          </label>
+        )}
+        {mode !== 'forgot' && (
+          <label className="block">
+            <span className="label">{mode === 'sign-in' ? 'Password' : 'New password'}</span>
+            <input name="password" type="password" minLength={8} maxLength={128} required autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'} className="field" />
+          </label>
+        )}
+        <button disabled={loading} className="btn btn-pen btn-lg mt-2">{loading ? 'One moment…' : BUTTONS[mode]}</button>
+        <p role="status" aria-live="polite" className={`min-h-5 text-sm ${message?.ok === false ? 'font-semibold text-notice' : 'text-ink-soft'}`}>{message?.text}</p>
+      </form>
+      <div className="mt-2 flex flex-wrap justify-between gap-3 text-sm">
+        {mode === 'sign-in' ? <Link className="underline" href="/forgot-password">Forgot password?</Link> : <Link className="underline" href="/sign-in">Back to sign in</Link>}
+        {mode === 'sign-in' && searchParams.get('demo') !== 'off' && <Link className="underline" href="/">Try the demo instead</Link>}
+      </div>
+    </div>
+  );
 }

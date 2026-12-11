@@ -1,349 +1,115 @@
-import { auth } from "@/lib/auth-session";
-import {
-  ArrowRight,
-  Bell,
-  CheckCircle2,
-  Code2,
-  Database,
-  FileSearch,
-  KanbanSquare,
-  Lightbulb,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Target,
-} from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import Link from 'next/link';
 
-const workflow = [
+export const metadata = {
+  title: { absolute: 'LacakKarirku · Every new job worth your time, in one inbox' },
+  description:
+    'A personal job inbox: openings from LinkedIn, JobStreet, Glints, Kalibrr, Dealls and remote boards, scored against your CV, triaged with a swipe, tracked to the offer.',
+};
+
+const STEPS = [
   {
-    title: "Upload CV",
-    description: "AI membaca skill, pengalaman, pendidikan, dan keyword penting dari CV Anda.",
-    icon: FileSearch,
+    head: 'Collect',
+    body: 'Job boards and remote boards are read every morning. LinkedIn and Glints come from a small collector on a laptop, JobStreet, Indeed and KitaLulus from their alert emails, and anything else by sharing a link from your phone.',
   },
   {
-    title: "Temukan job",
-    description: "Kumpulkan lowongan dari berbagai sumber atau tambah job manual dari link apa pun.",
-    icon: Search,
+    head: 'Triage',
+    body: 'Each opening is scored 1 to 5 against your CV and search profile, with the reasons in plain words. Swipe right to circle it, left to strike it. Duplicates across sites show once.',
   },
   {
-    title: "Pilih yang paling cocok",
-    description: "Lihat CV Match, Profile Fit, skill cocok, dan gap yang perlu ditonjolkan.",
-    icon: Target,
-  },
-  {
-    title: "Track sampai selesai",
-    description: "Simpan status Saved, Applied, Assessment, Interview, Offer, Rejected, dan follow-up.",
-    icon: KanbanSquare,
+    head: 'Track',
+    body: 'Record which CV you sent, set a follow-up date, and get a nudge on the day. Every status change lands on a timeline, so nothing slips.',
   },
 ];
 
-const benefits = [
-  "Tidak kehilangan jejak lamaran yang sudah dikirim",
-  "Tahu job mana yang paling worth applying",
-  "Punya saran konkret sebelum menyesuaikan CV",
-  "Follow-up lebih rapi dengan tanggal dan catatan",
-  "Bisa jadi habit tracker untuk proses cari kerja",
-  "Cocok untuk developer, fresh graduate, dan job seeker aktif",
-];
-
-const previewJobs = [
-  { role: "Frontend Developer", company: "NusaWorks (Demo)", match: "86%", status: "Saved" },
-  { role: "Full-Stack Engineer", company: "Kreasi Cloud (Demo)", match: "78%", status: "Applied" },
-  { role: "React Developer", company: "Ruang Produk (Demo)", match: "72%", status: "Interview" },
-];
-
-const architecture = [
-  {
-    title: "Application layer",
-    description: "Next.js App Router and TypeScript connect the landing page, authenticated workspace, and server routes.",
-    icon: Code2,
-  },
-  {
-    title: "Data and identity",
-    description: "Secure email sessions scope access while Neon Postgres and Drizzle store CV, job, match, and tracker data.",
-    icon: Database,
-  },
-  {
-    title: "Honest AI boundary",
-    description: "Parsing, matching suggestions, and generated advice support user review; they do not predict hiring decisions.",
-    icon: ShieldCheck,
-  },
-];
-
-export default async function LandingPage() {
-  const { userId } = await auth();
-
+function DemoAd({ title, company, place, fit, reason, mark }: { title: string; company: string; place: string; fit: number; reason: string; mark: 'circle' | 'strike' }) {
   return (
-    <div className="min-h-screen bg-navy text-cream">
-      <header className="border-b border-cream/10">
-        <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 md:px-6">
-          <Link href="/" className="flex items-center gap-2 text-xl font-black font-fraunces text-primary md:text-2xl">
-            <Image
-              src="/lacakkarirku_logo.png"
-              alt="LacakKarirku logo"
-              width={40}
-              height={40}
-              priority
-              className="h-10 w-10 rounded-md object-cover"
-            />
-            <span className="hidden sm:inline">LacakKarirku</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            {userId ? (
-              <Link href="/dashboard" className="btn-primary">
-                Ke Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/sign-in" className="inline-flex min-h-10 items-center rounded-lg px-3 font-semibold text-cream transition-colors hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy">
-                    Masuk
-                </Link>
-                <Link href="/sign-up" className="btn-primary inline-flex min-h-10 items-center px-4 py-2">
-                    Daftar
-                </Link>
-              </>
-            )}
-          </div>
-        </nav>
+    <figure className={`box relative p-5 ${mark === 'strike' ? 'text-ink-faint' : ''}`}>
+      <div className="flex justify-between text-sm text-ink-soft">
+        <span>{mark === 'circle' ? 'Glints and LinkedIn' : 'JobStreet'}</span>
+        <span className="num">{mark === 'circle' ? '3 h ago' : '2 d ago'}</span>
+      </div>
+      <p className="head mt-3 text-[length:var(--text-xl)]">{title}</p>
+      <p className="mt-2 font-semibold">{company}</p>
+      <p className="meta">{place}</p>
+      <div className="mt-4 flex items-end gap-3 border-t border-rule-soft pt-3">
+        <span className="head num text-[length:var(--text-2xl)] leading-none">{fit}<span className="text-base font-semibold text-ink-faint">/5</span></span>
+        <span className="meta pb-0.5">{reason}</span>
+      </div>
+      <svg aria-hidden className="pointer-events-none absolute inset-[-12px] overflow-visible" viewBox="0 0 400 240" preserveAspectRatio="none">
+        <path
+          className="pen-draw"
+          pathLength={1}
+          d={mark === 'circle'
+            ? 'M30 18 C 12 4, 300 -6, 372 26 C 410 44, 404 150, 352 196 C 290 248, 60 246, 22 196 C -6 158, 6 70, 48 40'
+            : 'M16 92 C 120 86, 260 82, 386 76'}
+          fill="none"
+          stroke="var(--pen)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <figcaption className="sr-only">{mark === 'circle' ? 'A demo job, circled to save it' : 'A demo job, struck out to skip it'}</figcaption>
+    </figure>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <div className="mx-auto max-w-5xl px-5 pb-16 pt-[max(env(safe-area-inset-top),20px)] lg:px-10">
+      <header className="flex items-center justify-between py-3">
+        <span className="head text-xl">LacakKarirku</span>
+        <Link href="/sign-in" className="btn btn-quiet -mr-3">Sign in</Link>
       </header>
+      <div className="h-[var(--rule-heavy)] bg-ink" />
 
       <main>
-        <section className="mx-auto grid min-h-[calc(100vh-82px)] max-w-7xl grid-cols-1 items-center gap-12 px-5 py-12 md:px-6 lg:grid-cols-[1fr_0.9fr] lg:py-16">
+        <section className="grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:py-16">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-sm font-bold text-primary">
-              <Sparkles size={16} />
-              AI-assisted job-search workspace
-            </div>
-            <h1 className="mt-6 max-w-4xl text-4xl font-black font-fraunces leading-tight text-cream md:text-6xl">
-              Cari kerja jangan cuma kirim lamaran. Track, analisis, dan apply dengan strategi.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-300 md:text-xl">
-              LacakKarirku membantu Anda menemukan lowongan, mengukur kecocokan CV, menyimpan progress lamaran, dan tahu langkah berikutnya tanpa spreadsheet berantakan.
+            <h1 className="head text-[clamp(2.75rem,11vw,5.25rem)]">Every new job worth your time, in one inbox.</h1>
+            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-soft">
+              LacakKarirku gathers openings from the sites Indonesians actually use, scores each one against your CV, and lets you
+              decide in a swipe. One calm list a day, instead of ten apps.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              {userId ? (
-                <Link href="/dashboard" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-6">
-                  Buka Dashboard
-                  <ArrowRight size={18} />
-                </Link>
-              ) : (
-                <>
-                  <Link href="/sign-up" className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-6 text-base font-bold">
-                      Mulai Gratis
-                      <ArrowRight size={18} />
-                  </Link>
-                  <Link href="/sign-in" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-primary/40 px-6 text-base font-bold text-primary transition-all hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy">
-                      Masuk ke akun
-                  </Link>
-                </>
-              )}
-              <a
-                href="https://github.com/Akhyarrrrr/lacakkarirku"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-cream/20 px-6 text-base font-bold text-cream transition-all hover:border-primary/60 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy"
-              >
-                <Code2 size={18} />
-                Source Code
-              </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <form method="post" action="/api/demo">
+                <button className="btn btn-pen btn-lg">Try the demo</button>
+              </form>
+              <Link href="/sign-in" className="btn btn-lg">Sign in</Link>
             </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {["CV match score", "Application pipeline", "Follow-up reminder"].map((item) => (
-                <div key={item} className="flex items-center gap-2 rounded-lg border border-cream/10 bg-cream/5 px-3 py-3 text-sm font-bold text-gray-200">
-                  <CheckCircle2 size={16} className="text-primary" />
-                  {item}
-                </div>
-              ))}
-            </div>
+            <p className="meta mt-3">The demo is a shared account with made-up jobs. It resets every night.</p>
           </div>
-
-          <div className="rounded-xl border border-cream/10 bg-cream/5 p-4 shadow-2xl shadow-black/20 md:p-5">
-            <div className="rounded-lg bg-cream p-4 text-navy md:p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-wider text-primary">Action Center - Demo Data</p>
-                  <h2 className="mt-1 text-xl font-bold font-fraunces">Hari ini harus ngapain?</h2>
-                </div>
-                <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                  <Bell size={22} />
-                </div>
-              </div>
-
-              <div className="mt-5 rounded-lg border border-primary/20 bg-primary/5 p-4">
-                <p className="text-sm font-bold text-navy">Cek follow-up lamaran</p>
-                <p className="mt-1 text-sm text-gray-600">2 lamaran punya jadwal follow-up minggu ini.</p>
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {previewJobs.map((job) => (
-                  <div key={`${job.role}-${job.company}`} className="rounded-lg border border-gray-100 bg-white p-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="line-clamp-1 font-bold text-navy">{job.role}</p>
-                        <p className="mt-1 text-sm font-semibold text-primary">{job.company}</p>
-                      </div>
-                      <span className="rounded-full bg-success/10 px-2 py-1 text-xs font-black text-success">
-                        {job.match}
-                      </span>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs font-bold text-gray-500">
-                      <span>{job.status}</span>
-                      <span>AI suggestion ready</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="flex flex-col gap-8 px-3 pt-2" aria-label="How a job looks">
+            <DemoAd title="Frontend Engineer" company="Ruang Reka" place="Hybrid · Jakarta" fit={4} reason="Matches React, TypeScript, Tailwind" mark="circle" />
+            <DemoAd title="Senior Frontend Engineer" company="Nusantara Cloud" place="Remote · Indonesia" fit={4} reason="Asks for 6+ years" mark="strike" />
           </div>
         </section>
 
-        <section className="bg-cream px-5 py-20 text-navy md:px-6">
-          <div className="mx-auto max-w-7xl">
-            <div className="max-w-2xl">
-              <p className="text-sm font-black uppercase tracking-wider text-primary">Cara kerjanya</p>
-              <h2 className="mt-3 text-3xl font-black font-fraunces md:text-5xl">
-                Dari CV sampai follow-up, semua dalam satu alur.
-              </h2>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-              {workflow.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <article key={item.title} className="card">
-                    <div className="flex items-center justify-between">
-                      <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                        <Icon size={24} />
-                      </div>
-                      <span className="text-sm font-black text-gray-300">0{index + 1}</span>
-                    </div>
-                    <h3 className="mt-6 text-xl font-bold font-fraunces text-navy">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-gray-600">{item.description}</p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-white px-5 py-20 text-navy md:px-6">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1fr] lg:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-wider text-primary">Kenapa berguna</p>
-              <h2 className="mt-3 text-3xl font-black font-fraunces md:text-5xl">
-                Dibuat untuk job seeker yang ingin lebih rapi, bukan cuma lebih sibuk.
-              </h2>
-              <p className="mt-5 text-base leading-7 text-gray-600">
-                Aplikasi ini membantu Anda mengambil keputusan: job mana yang layak disimpan, CV bagian mana yang perlu ditonjolkan, dan lamaran mana yang harus di-follow-up.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {benefits.map((benefit) => (
-                <div key={benefit} className="flex gap-3 rounded-lg border border-gray-100 bg-cream p-4">
-                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-success" />
-                  <p className="text-sm font-semibold leading-6 text-gray-700">{benefit}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="recruiter-walkthrough" className="bg-cream px-5 py-20 text-navy md:px-6">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
-              <div>
-                <p className="text-sm font-black uppercase tracking-wider text-primary">Recruiter walkthrough</p>
-                <h2 className="mt-3 text-3xl font-black font-fraunces md:text-5xl">
-                  One workflow, with clear technical boundaries.
-                </h2>
+        <section aria-labelledby="how" className="border-t-2 border-ink pt-8">
+          <h2 id="how" className="sr-only">How it works</h2>
+          <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-rule-soft">
+            {STEPS.map((s) => (
+              <div key={s.head} className="md:px-6 md:first:pl-0 md:last:pr-0">
+                <h3 className="head text-[length:var(--text-xl)]">{s.head}</h3>
+                <p className="mt-3 leading-relaxed text-ink-soft">{s.body}</p>
               </div>
-              <p className="max-w-2xl text-base leading-7 text-gray-600 lg:justify-self-end">
-                Start with a PDF CV, aggregate or add a job, review the match and suggestions, then track the application and follow-up. Public screens use demo data; candidate records stay behind authentication.
-              </p>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {architecture.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <article key={item.title} className="card">
-                    <div className="w-fit rounded-lg bg-primary/10 p-3 text-primary">
-                      <Icon size={24} />
-                    </div>
-                    <h3 className="mt-5 text-xl font-bold font-fraunces text-navy">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-gray-600">{item.description}</p>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="https://github.com/Akhyarrrrr/lacakkarirku"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-6"
-              >
-                <Code2 size={18} />
-                Review the source
-              </a>
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-primary/40 px-6 font-bold text-primary transition-colors hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-cream"
-              >
-                Explore the workflow
-                <ArrowRight size={18} />
-              </Link>
-            </div>
+            ))}
           </div>
         </section>
 
-        <section className="bg-navy px-5 py-16 text-center text-cream md:px-6">
-          <div className="mx-auto max-w-3xl">
-            <Lightbulb size={34} className="mx-auto text-primary" />
-            <h2 className="mt-5 text-3xl font-black font-fraunces md:text-5xl">
-              Siap cari kerja dengan sistem yang lebih rapi?
-            </h2>
-            <p className="mt-4 text-gray-300">
-              Mulai dari upload CV, simpan job pertama, lalu biarkan dashboard membantu menentukan langkah berikutnya.
-            </p>
-            <div className="mt-8 flex justify-center">
-              {userId ? (
-                <Link href="/dashboard" className="btn-primary inline-flex min-h-12 items-center gap-2 px-6">
-                  Ke Dashboard
-                  <ArrowRight size={18} />
-                </Link>
-              ) : (
-                <Link href="/sign-up" className="btn-primary inline-flex min-h-12 items-center gap-2 px-6 text-base font-bold">
-                    Buat Akun Gratis
-                    <ArrowRight size={18} />
-                </Link>
-              )}
-            </div>
-          </div>
+        <section aria-labelledby="built" className="mt-14 border-t border-rule-soft pt-8">
+          <h2 id="built" className="head text-[length:var(--text-lg)]">How it is built</h2>
+          <p className="mt-3 max-w-prose leading-relaxed text-ink-soft">
+            Next.js on Vercel with Postgres on Neon. Collection runs on a schedule on the server and on a laptop for sites that block
+            servers; every posting is normalised, deduplicated by fingerprint, checked for liveness and scored with transparent rules,
+            with an optional AI read for the best matches. Installable on iPhone as a web app with push notifications.
+          </p>
         </section>
       </main>
 
-      <footer className="border-t border-cream/10 px-5 py-8 text-gray-400 md:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm md:flex-row">
-          <div className="flex items-center gap-2 font-bold font-fraunces text-primary">
-            <Image
-              src="/lacakkarirku_logo.png"
-              alt="LacakKarirku logo"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-md object-cover"
-            />
-            <span>LacakKarirku</span>
-          </div>
-          <p>(c) 2026 LacakKarirku. Built as an AI job tracking portfolio project.</p>
-        </div>
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-rule-soft pt-6 text-sm text-ink-soft">
+        <span>A personal tool by Akhyar</span>
+        <a href="https://akhyar.dev" className="underline">akhyar.dev</a>
       </footer>
     </div>
   );
