@@ -1,5 +1,8 @@
 import Groq from "groq-sdk";
 
+/** Groq retired llama-3.3-70b-versatile on 2026-08-16; this is its recommended replacement. */
+export const GROQ_MODEL = "openai/gpt-oss-120b";
+
 let groqClient: Groq | null = null;
 
 export function getGroqClient() {

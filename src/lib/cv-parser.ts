@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { cvData } from "@/lib/schema";
-import { getGroqClient } from "@/lib/ai";
+import { GROQ_MODEL, getGroqClient } from "@/lib/ai";
 import { normalizeParsedCV } from "@/lib/cv-types";
 import { and, eq } from "drizzle-orm";
 
@@ -24,7 +24,7 @@ export async function parseCVWithAI(text: string, userId: string, name: string, 
     const groq = getGroqClient();
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: "user", content: prompt }],
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
       response_format: { type: "json_object" },
     });
 
