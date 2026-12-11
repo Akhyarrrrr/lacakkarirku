@@ -28,6 +28,14 @@ test('detects remote scope in English and Indonesian postings', () => {
   assert.equal(detectRemoteScope('Jakarta Selatan'), 'unknown');
 });
 
+test('remote limited to a region outside Asia is restricted', () => {
+  assert.equal(detectRemoteScope('Remote, U.S.'), 'restricted');
+  assert.equal(detectRemoteScope('Americas Remote'), 'restricted');
+  assert.equal(detectRemoteScope('Remote (Australia, Japan, Singapore)'), 'restricted');
+  assert.equal(detectRemoteScope('Remote (Indonesia, Malaysia)'), 'indonesia');
+  assert.equal(detectRemoteScope('Remote'), 'unknown');
+});
+
 test('a US-based company hiring worldwide is not restricted', () => {
   assert.equal(detectRemoteScope('Remote - Worldwide Remote Front-End Developer - Worldwide - US-Based Company'), 'worldwide');
   assert.equal(detectRemoteScope('Remote, must be based in the US'), 'restricted');

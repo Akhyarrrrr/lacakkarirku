@@ -39,6 +39,12 @@ test('Jobicy decodes HTML entities in names', () => {
   assert.ok(jobs.every((j) => !j.company.includes('&#')));
 });
 
+test('remote-only boards say Remote in the location', () => {
+  for (const jobs of [mapJobicy(json('jobicy.json')), mapRemotive(json('remotive.json')), mapRemoteOK(json('remoteok.json'))]) {
+    assert.ok(jobs.every((j) => /^Remote/.test(j.location ?? '')), JSON.stringify(jobs.map((j) => j.location)));
+  }
+});
+
 test('WWR splits "Company: Role" titles', () => {
   const jobs = mapWWR(fixture('wwr.xml'));
   assertJobs(jobs);
@@ -51,6 +57,12 @@ test('Himalayas maps unix dates', () => {
   const jobs = mapHimalayas(json('himalayas.json'));
   assertJobs(jobs);
   assert.ok(jobs[0].postedAt instanceof Date);
+});
+
+test('Himalayas keeps Indonesia visible in long country lists', () => {
+  const countries = ['Australia', 'Brazil', 'Canada', 'Denmark', 'Estonia', 'France', 'Germany', 'Indonesia'];
+  const [job] = mapHimalayas({ jobs: [{ title: 'Frontend Engineer', companyName: 'A', applicationLink: 'https://himalayas.app/x', locationRestrictions: countries }] });
+  assert.match(job.location ?? '', /^Remote \(Indonesia/);
 });
 
 test('Kalibrr builds job links and marks remote work', () => {
@@ -131,6 +143,7 @@ test('board filter keeps remote engineering roles and drops sales and onsite abr
       job('Frontend Engineer', 'San Francisco, CA'),
       job('React Developer', 'Jakarta, Indonesia'),
       job('Frontend Developer', ''),
+      job('Frontend Engineer', 'Remote, U.S.'),
     ],
     profile,
   );

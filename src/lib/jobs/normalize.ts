@@ -36,12 +36,15 @@ const INDONESIA = /\b(indonesia|jakarta|bandung|surabaya|yogyakarta|jogja|bali|m
 const RESTRICTED =
   /\b(us|usa|u\.s\.|united states|eu|europe|uk|canada|latam|north america|americas)[- ](only|residents?)\b|\bemea\b|\bonly in the (us|eu|uk)\b|\bmust (be|reside|live)( based| located)? in the (us|usa|uk|eu|united states)\b/;
 const WORLDWIDE = /\b(worldwide|anywhere in the world|global|all countries|apac|asia)\b/;
+const ELSEWHERE =
+  /(^|[^a-z])(u\.s\.?|usa|us|united states|americas?|north america|latam|latin america|europe|eu|uk|united kingdom|canada|germany|france|spain|portugal|netherlands|poland|ireland|mexico|brazil|argentina|colombia|australia|new zealand|japan|singapore|india|philippines)([^a-z]|$)/;
 
 export function detectRemoteScope(text: string): RemoteScope {
   const t = fold(text);
   if (RESTRICTED.test(t)) return 'restricted';
   if (REMOTE.test(t) && INDONESIA.test(t)) return 'indonesia';
   if (WORLDWIDE.test(t)) return 'worldwide';
+  if (REMOTE.test(t) && ELSEWHERE.test(t)) return 'restricted';
   return 'unknown';
 }
 

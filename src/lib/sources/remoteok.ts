@@ -1,6 +1,7 @@
 import type { RawJob, SourceAdapter } from '../jobs/types';
 import { filterByProfile } from './filter';
 import { getJson } from './http';
+import { remoteLocation } from './remote-location';
 import { arr, plain, str } from './text';
 
 export function mapRemoteOK(payload: unknown): RawJob[] {
@@ -11,7 +12,7 @@ export function mapRemoteOK(payload: unknown): RawJob[] {
       title: str(j.position),
       company: str(j.company),
       link: str(j.url) || str(j.apply_url),
-      location: str(j.location) || 'Remote',
+      location: remoteLocation(str(j.location)),
       description: plain(j.description),
       postedAt: str(j.date) || null,
       salaryMin: Number(j.salary_min) || undefined,

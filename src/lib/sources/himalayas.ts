@@ -4,7 +4,8 @@ import { arr, obj, plain, str } from './text';
 
 export function mapHimalayas(payload: unknown): RawJob[] {
   return arr(obj(payload).jobs).map((j) => {
-    const places = Array.isArray(j.locationRestrictions) ? j.locationRestrictions.map(String) : [];
+    const all = Array.isArray(j.locationRestrictions) ? j.locationRestrictions.map(String) : [];
+    const places = all.includes('Indonesia') ? ['Indonesia', ...all.filter((p) => p !== 'Indonesia')] : all;
     return {
       source: 'Himalayas',
       title: str(j.title),

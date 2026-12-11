@@ -1,5 +1,6 @@
 import type { RawJob, SourceAdapter } from '../jobs/types';
 import { getJson, perKeyword } from './http';
+import { remoteLocation } from './remote-location';
 import { arr, obj, plain, str } from './text';
 
 export function mapJobicy(payload: unknown): RawJob[] {
@@ -8,7 +9,7 @@ export function mapJobicy(payload: unknown): RawJob[] {
     title: str(j.jobTitle),
     company: str(j.companyName),
     link: str(j.url),
-    location: str(j.jobGeo) || 'Remote',
+    location: remoteLocation(str(j.jobGeo)),
     description: plain(j.jobDescription || j.jobExcerpt),
     postedAt: str(j.pubDate) || null,
     jobType: Array.isArray(j.jobType) ? String(j.jobType[0] ?? '') : str(j.jobType),

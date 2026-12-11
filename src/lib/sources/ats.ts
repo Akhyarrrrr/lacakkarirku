@@ -1,3 +1,4 @@
+import { detectRemoteScope } from '../jobs/normalize';
 import type { RawJob, SearchProfile, SourceAdapter } from '../jobs/types';
 import boards from './boards.json';
 import { filterByProfile } from './filter';
@@ -58,7 +59,10 @@ export function mapAshby(payload: unknown, company: string): RawJob[] {
 const OPEN_LOCATION = /remote|anywhere|worldwide|global|indonesia|jakarta|bandung|surabaya|yogyakarta|bali|apac|asia|southeast/i;
 
 export function filterAts(jobs: RawJob[], profile: SearchProfile): RawJob[] {
-  return filterByProfile(jobs, profile).filter((job) => !job.location?.trim() || OPEN_LOCATION.test(job.location));
+  return filterByProfile(jobs, profile).filter((job) => {
+    const location = job.location?.trim() ?? '';
+    return !location || (OPEN_LOCATION.test(location) && detectRemoteScope(location) !== 'restricted');
+  });
 }
 
 const name = (slug: string) => slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
