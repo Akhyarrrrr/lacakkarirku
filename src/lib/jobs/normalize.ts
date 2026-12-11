@@ -34,7 +34,7 @@ export function fingerprint(company: string, title: string): string {
 const REMOTE = /\b(remote|wfh|wfa|work from home|work from anywhere|kerja dari rumah|anywhere)\b/;
 const INDONESIA = /\b(indonesia|jakarta|bandung|surabaya|yogyakarta|jogja|bali|medan|semarang|banda aceh)\b/;
 const RESTRICTED =
-  /\b(us|usa|u\.s\.|united states|eu|europe|uk|canada|latam|north america|americas)[- ](only|based|residents?)\b|\bemea\b|\bonly in the (us|eu|uk)\b|\bmust (be|reside) in the (us|uk|eu)\b/;
+  /\b(us|usa|u\.s\.|united states|eu|europe|uk|canada|latam|north america|americas)[- ](only|residents?)\b|\bemea\b|\bonly in the (us|eu|uk)\b|\bmust (be|reside|live)( based| located)? in the (us|usa|uk|eu|united states)\b/;
 const WORLDWIDE = /\b(worldwide|anywhere in the world|global|all countries|apac|asia)\b/;
 
 export function detectRemoteScope(text: string): RemoteScope {
