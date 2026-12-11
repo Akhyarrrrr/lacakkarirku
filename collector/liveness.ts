@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '../src/lib/db';
 import { sleep } from '../src/lib/sources/http';
-import { isSafeUrl } from '../src/lib/safe-url';
+import { assertPublicHost, isSafeUrl } from '../src/lib/safe-url';
 import { stripHtml } from '../src/lib/html';
 import { agentReach } from './agent-reach';
 
@@ -26,7 +26,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 /** GET that re-checks every redirect hop, so a stored job link can never lead the laptop to a local or private host. */
 async function fetchPublicText(url: string): Promise<string> {
   for (let hop = 0; hop < 5; hop++) {
-    if (!isSafeUrl(url)) throw new Error('unsafe url');
+    await assertPublicHost(url);
     const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' }, redirect: 'manual', signal: AbortSignal.timeout(10_000) });
     const next = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && next) {
