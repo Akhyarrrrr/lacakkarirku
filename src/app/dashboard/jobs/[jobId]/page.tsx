@@ -21,7 +21,8 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
   if (!UUID.test(jobId)) notFound();
 
   const [job] = await db.select().from(jobs).where(eq(jobs.id, jobId));
-  if (!job || job.isDemo !== (await isDemoUser(userId))) notFound();
+  const demo = await isDemoUser(userId);
+  if (!job || job.isDemo !== demo) notFound();
 
   const [[match], [application], cvs] = await Promise.all([
     db.select().from(matches).where(and(eq(matches.userId, userId), eq(matches.jobId, jobId))),
@@ -87,7 +88,8 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
         link={job.link}
         application={application ? { id: application.id, status: application.status, careerOpsAt: application.deepEvalRequestedAt?.toISOString() ?? null } : null}
         cvs={cvs}
-        hasAiBrief={hasAiBrief}
+        // The demo cannot ask the AI (403), so it is not offered there.
+        hasAiBrief={hasAiBrief || demo}
       />
 
       <section aria-labelledby="posting" className="mt-8 border-t border-rule-soft pt-6">

@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { APPLICATION_STATUSES } from '@/lib/application-status';
@@ -85,8 +85,10 @@ export default function ApplicationDetailForm({ id, status, followUpDate, contac
         <button className="btn mt-2" disabled={busy}>Add note</button>
       </form>
 
-      <details>
-        <summary className="btn btn-quiet -ml-3 cursor-pointer list-none">Contact and notes</summary>
+      <details className="group">
+        <summary className="btn btn-quiet -ml-3 cursor-pointer list-none">
+          Contact and notes <ChevronDown size={18} aria-hidden className="transition-transform group-open:rotate-180" />
+        </summary>
         <form
           className="mt-2 flex flex-col gap-3"
           onSubmit={(e) => {

@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { AGE_OPTIONS, FIT_OPTIONS, WORK_OPTIONS, type SearchFilters } from '@/lib/search-jobs';
 
@@ -35,7 +36,7 @@ export default function JobsFilterBar({ filters, sources }: { filters: SearchFil
       </div>
       <details className="group mt-2">
         <summary className="btn btn-quiet -ml-3 max-w-full cursor-pointer list-none justify-start">
-          <span className="shrink-0">Filters</span>
+          <span className="inline-flex shrink-0 items-center gap-2"><SlidersHorizontal size={18} aria-hidden /> Filters</span>
           {active > 0 && <span className="truncate font-normal text-ink-soft">{summary.join(' · ')}</span>}
         </summary>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
