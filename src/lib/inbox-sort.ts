@@ -11,13 +11,20 @@ export type InboxJob = {
   sources: string[];
   postedAt: Date | null;
   link: string;
+  /** The first few hundred characters of the description. */
+  excerpt: string;
   fit: number | null;
   reasons: string[];
   flags: Flag[];
   method: string | null;
 };
 
-/** Best fit first, newest first within a fit, unscored last. */
+/** Best fit first; within a fit, jobs without warnings first, then newest; unscored last. */
 export function sortInbox(jobs: InboxJob[]): InboxJob[] {
-  return [...jobs].sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0) || (b.postedAt?.getTime() ?? 0) - (a.postedAt?.getTime() ?? 0));
+  return [...jobs].sort(
+    (a, b) =>
+      (b.fit ?? 0) - (a.fit ?? 0) ||
+      Number(a.flags.length > 0) - Number(b.flags.length > 0) ||
+      (b.postedAt?.getTime() ?? 0) - (a.postedAt?.getTime() ?? 0),
+  );
 }
