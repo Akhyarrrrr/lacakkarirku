@@ -1,239 +1,82 @@
 'use client';
 
-import { authClient } from '@/lib/auth-client'
-import {
-  Briefcase,
-  ClipboardList,
-  FileText,
-  LayoutDashboard,
-  Lightbulb,
-  Menu,
-  UserRound,
-  X,
-  type LucideIcon,
-} from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { CircleUserRound, ListChecks, Newspaper, Search, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
-type DashboardShellProps = {
-  children: React.ReactNode;
-};
-
-type NavLink = {
-  name: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-const navLinks: NavLink[] = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Career Profile", href: "/dashboard/profile", icon: UserRound },
-  { name: "Jobs", href: "/dashboard/jobs", icon: Briefcase },
-  { name: "Applications", href: "/dashboard/applications", icon: ClipboardList },
-  { name: "CV Saya", href: "/dashboard/cv", icon: FileText },
-  { name: "Suggestions", href: "/dashboard/suggestions", icon: Lightbulb },
+const TABS: { name: string; href: string; icon: LucideIcon }[] = [
+  { name: 'Today', href: '/dashboard', icon: Newspaper },
+  { name: 'Search', href: '/dashboard/jobs', icon: Search },
+  { name: 'Applications', href: '/dashboard/applications', icon: ListChecks },
+  { name: 'Me', href: '/dashboard/profile', icon: CircleUserRound },
 ];
 
-function isActivePath(pathname: string, href: string) {
-  if (href === "/dashboard") return pathname === href;
+const ME_PATHS = ['/dashboard/profile', '/dashboard/cv'];
 
-  return pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, href: string) {
+  if (href === '/dashboard') return pathname === href;
+  if (href === '/dashboard/profile') return ME_PATHS.some((p) => pathname.startsWith(p));
+  if (href === '/dashboard/jobs') return pathname.startsWith(href) || pathname.startsWith('/dashboard/add');
+  return pathname.startsWith(href);
 }
 
-function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
-  return (
-    <nav aria-label="Dashboard navigation" className="space-y-2">
-      {navLinks.map((link) => {
-        const active = isActivePath(pathname, link.href);
-        const Icon = link.icon;
-
-        return (
-          <Link
-            key={link.name}
-            href={link.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-lg px-4 py-3 font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy ${
-              active
-                ? "bg-primary text-cream"
-                : "text-gray-500 hover:bg-white/5 hover:text-primary"
-            }`}
-          >
-            <Icon size={20} aria-hidden="true" />
-            <span>{link.name}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function AccountBlock() {
-  const { data } = authClient.useSession();
-  const displayName = data?.user.name || "Akun Saya";
-  const email = data?.user.email || "Kelola profil dan sesi";
-
-  return (
-    <section
-      aria-label="Akun saya"
-      className="rounded-xl border border-white/10 bg-white/[0.04] p-3 shadow-sm"
-    >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <span className="block text-xs font-bold uppercase tracking-wider text-primary">Akun Saya</span>
-          <span className="mt-1 block truncate text-sm font-bold text-cream">{displayName}</span>
-          <span className="mt-0.5 block truncate text-xs text-gray-500">{email}</span>
-        </div>
-        <button type="button" onClick={() => authClient.signOut({ fetchOptions: { onSuccess: () => { window.location.href = '/' } } })} className="min-h-11 rounded-lg border border-white/10 px-3 text-sm font-bold text-cream hover:border-primary">Keluar</button>
-      </div>
-      <p className="rounded-lg bg-white/5 px-3 py-2 text-xs font-semibold text-gray-500">
-        Session diamankan dengan cookie HTTP-only.
-      </p>
-    </section>
-  );
-}
-
-export default function DashboardShell({ children }: DashboardShellProps) {
-  const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLElement>(null);
-  const currentPage = useMemo(() => {
-    return navLinks.find((link) => isActivePath(pathname, link.href))?.name || "Dashboard";
-  }, [pathname]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    const menuButton = menuButtonRef.current;
-    document.body.style.overflow = "hidden";
-    const focusable = drawerRef.current?.querySelectorAll<HTMLElement>('a,button,[tabindex]:not([tabindex="-1"])');
-    focusable?.[0]?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-      if (event.key === "Tab" && focusable?.length) {
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      menuButton?.focus();
-    };
-  }, [menuOpen]);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, []);
 
   return (
-    <div className="min-h-screen bg-cream text-navy lg:flex lg:h-screen lg:overflow-hidden">
-      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-navy p-6 lg:flex">
-        <div>
-          <Link
-            href="/"
-            className="mb-10 flex items-center gap-3 text-2xl font-bold font-fraunces text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy"
-          >
-            <Image
-              src="/lacakkarirku_logo.png"
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 rounded-md object-cover"
-            />
-            <span>LacakKarirku</span>
-          </Link>
-          <NavItems />
-        </div>
-        <AccountBlock />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:border-r-2 lg:border-ink lg:px-5 lg:py-8">
+        <Link href="/dashboard" className="head text-2xl">LacakKarirku</Link>
+        <nav aria-label="Main" className="mt-10 flex flex-col gap-1">
+          {TABS.map(({ name, href, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 font-semibold ${active ? 'bg-pen-wash text-ink' : 'text-ink-soft hover:bg-paper-sunk'}`}
+              >
+                <Icon size={20} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+                {name}
+              </Link>
+            );
+          })}
+        </nav>
       </aside>
 
-      <header className="sticky top-0 z-40 border-b border-gray-100 bg-cream/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold font-fraunces text-primary">
-              <Image
-                src="/lacakkarirku_logo.png"
-                alt=""
-                width={34}
-                height={34}
-                className="h-8 w-8 rounded-md object-cover"
-              />
-              <span>LacakKarirku</span>
-            </Link>
-            <p className="truncate text-xs font-semibold text-gray-500">{currentPage}</p>
-          </div>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Buka menu dashboard"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-dashboard-menu"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-navy transition-all hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          >
-            <Menu size={22} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Tutup menu dashboard"
-            className="absolute inset-0 h-full w-full bg-navy/60"
-            onClick={() => setMenuOpen(false)}
-          />
-          <aside
-            ref={drawerRef}
-            id="mobile-dashboard-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu dashboard"
-            className="relative flex h-full w-[min(20rem,85vw)] flex-col justify-between bg-navy p-5 shadow-xl"
-          >
-            <div>
-              <div className="mb-8 flex items-center justify-between gap-3">
-                <Link href="/" className="flex items-center gap-2 text-xl font-bold font-fraunces text-primary">
-                  <Image
-                    src="/lacakkarirku_logo.png"
-                    alt=""
-                    width={38}
-                    height={38}
-                    className="h-9 w-9 rounded-md object-cover"
-                  />
-                  <span>LacakKarirku</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Tutup menu dashboard"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-cream transition-all hover:border-primary hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-navy"
-                >
-                  <X size={20} aria-hidden="true" />
-                </button>
-              </div>
-              <NavItems onNavigate={() => setMenuOpen(false)} />
-            </div>
-            <AccountBlock />
-          </aside>
-        </div>
-      )}
-
-      <main className="min-w-0 flex-1 p-4 md:p-8 lg:overflow-y-auto lg:p-12">
-        <div className="mx-auto max-w-6xl">
-          {children}
-        </div>
+      <main className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),16px)] pb-[calc(84px+env(safe-area-inset-bottom))] lg:px-10 lg:pt-10 lg:pb-16">
+        {children}
       </main>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+      >
+        <ul className="mx-auto grid max-w-2xl grid-cols-4">
+          {TABS.map(({ name, href, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active ? 'text-ink' : 'text-ink-faint'}`}
+                >
+                  {active && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b bg-pen" />}
+                  <Icon size={22} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+                  {name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }

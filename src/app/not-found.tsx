@@ -1,5 +1,13 @@
 import Link from 'next/link';
 
 export default function NotFound() {
-  return <main className="grid min-h-screen place-items-center bg-cream p-6 text-navy"><div className="card max-w-lg text-center"><h1 className="text-2xl font-bold">Halaman tidak ditemukan</h1><Link className="btn-primary mt-5 inline-flex" href="/dashboard">Kembali ke dashboard</Link></div></main>;
+  return (
+    <main className="grid min-h-dvh place-items-center p-6">
+      <div className="box max-w-sm p-6">
+        <h1 className="head text-2xl">Nothing here</h1>
+        <p className="meta mt-2">The link may be old, or the job was removed.</p>
+        <Link className="btn btn-pen mt-5" href="/dashboard">Back to Today</Link>
+      </div>
+    </main>
+  );
 }
