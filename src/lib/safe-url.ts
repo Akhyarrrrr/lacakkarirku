@@ -56,7 +56,7 @@ export function isSafeUrl(url: string): boolean {
   return !isPrivateIp(host);
 }
 
-type Lookup = (host: string) => Promise<{ address: string; family: number }[]>;
+export type Lookup = (host: string) => Promise<{ address: string; family: number }[]>;
 const systemLookup: Lookup = (host) => dnsLookup(host, { all: true });
 
 /**
