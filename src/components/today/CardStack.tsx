@@ -170,7 +170,7 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
   const lift = phase === 'exit' ? 1 : phase === 'drag' ? pull : 0;
 
   return (
-    <>
+    <div className="one-screen">
       <header>
         <p className="meta num">
           {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' })}
@@ -186,8 +186,8 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
       {children}
 
       {top ? (
-        <section aria-label="Jobs to review" className="mt-6">
-          <div className="relative h-[min(64dvh,520px)] min-h-[400px]">
+        <section aria-label="Jobs to review" className="mt-6 flex flex-1 flex-col">
+          <div className="relative max-h-[520px] min-h-[300px] flex-1 lg:h-[520px] lg:flex-none">
             {queue[1] && (
               <div
                 aria-hidden
@@ -261,6 +261,6 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

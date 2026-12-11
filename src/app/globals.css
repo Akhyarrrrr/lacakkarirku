@@ -194,3 +194,15 @@
   stroke-dashoffset: 1;
   animation: pen-draw 900ms var(--ease-out) 450ms forwards;
 }
+
+/* Today fills exactly one phone screen, so Skip / Save never fall below the fold. */
+.one-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - max(env(safe-area-inset-top), 16px) - 84px - env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .one-screen {
+    min-height: 0;
+  }
+}
