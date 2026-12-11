@@ -8,7 +8,8 @@ const publicPrefixes = [
   '/forgot-password',
   '/reset-password',
   '/api/auth',
-  '/api/cron/scrape',
+  '/api/cron/',
+  '/api/ingest/',
 ];
 
 export default function proxy(request: NextRequest) {
