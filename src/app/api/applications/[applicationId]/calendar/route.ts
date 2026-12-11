@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ app
   const [row] = await db.select({ application: applications, job: jobs })
     .from(applications).innerJoin(jobs, eq(applications.jobId, jobs.id))
     .where(and(eq(applications.id, applicationId), eq(applications.userId, userId))).limit(1);
-  if (!row?.application.followUpAt) return new Response('Follow-up belum dijadwalkan', { status: 404 });
+  if (!row?.application.followUpAt) return new Response('No follow-up date set', { status: 404 });
   const start = row.application.followUpAt;
   const end = new Date(start.getTime() + 30 * 60 * 1000);
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LacakKarirku//Follow-up//ID', 'BEGIN:VEVENT',

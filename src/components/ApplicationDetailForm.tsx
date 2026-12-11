@@ -1,177 +1,117 @@
 'use client';
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { CheckCircle2, Loader2, Save } from "lucide-react";
-import { APPLICATION_STATUSES, type ApplicationStatus } from "@/lib/application-status";
+import { CalendarPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { APPLICATION_STATUSES } from '@/lib/application-status';
 
-type ApplicationDetailFormProps = {
-  application: {
-    id: string;
-    status: ApplicationStatus;
-    notes: string | null;
-    contactName: string | null;
-    contactEmail: string | null;
-    appliedAt: Date | null;
-    followUpAt: Date | null;
-  };
+type Props = {
+  id: string;
+  status: string;
+  followUpDate: string; // YYYY-MM-DD in Jakarta time, or ''
+  contactName: string;
+  contactEmail: string;
+  notes: string;
 };
 
-type SaveResponse = {
-  success?: boolean;
-  error?: string;
-};
+const jakartaDate = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+const inDays = (n: number) => jakartaDate(new Date(Date.now() + n * 86_400_000));
 
-function toDateInputValue(date?: Date | null) {
-  if (!date) return "";
-
-  return new Date(date).toISOString().slice(0, 10);
-}
-
-export default function ApplicationDetailForm({ application }: ApplicationDetailFormProps) {
+export default function ApplicationDetailForm({ id, status, followUpDate, contactName, contactEmail, notes }: Props) {
   const router = useRouter();
-  const [status, setStatus] = useState<ApplicationStatus>(application.status);
-  const [appliedAt, setAppliedAt] = useState(toDateInputValue(application.appliedAt));
-  const [followUpAt, setFollowUpAt] = useState(toDateInputValue(application.followUpAt));
-  const [contactName, setContactName] = useState(application.contactName || "");
-  const [contactEmail, setContactEmail] = useState(application.contactEmail || "");
-  const [notes, setNotes] = useState(application.notes || "");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setMessage(null);
-    setError(null);
-
-    try {
-      const response = await fetch(`/api/applications/${application.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          status,
-          appliedAt,
-          followUpAt,
-          contactName,
-          contactEmail,
-          notes,
-        }),
-      });
-      const data = await response.json() as SaveResponse;
-
-      if (!response.ok) {
-        throw new Error(data.error || "Gagal menyimpan detail lamaran.");
-      }
-
-      setMessage("Detail lamaran tersimpan.");
-      router.refresh();
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Gagal menyimpan detail lamaran.");
-    } finally {
-      setLoading(false);
+  async function patch(body: Record<string, unknown>, done?: string) {
+    setBusy(true);
+    setMessage('');
+    const res = await fetch(`/api/applications/${id}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setMessage(data.error || 'Could not save. Check your connection and try again.');
+      return false;
     }
-  };
+    if (done) setMessage(done);
+    router.refresh();
+    return true;
+  }
+
+  // Follow-ups are set for 09:00 Jakarta time on the chosen day.
+  const setFollowUp = (date: string) => patch({ followUpAt: date ? `${date}T09:00:00+07:00` : '' }, date ? 'Follow-up set' : 'Follow-up cleared');
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-6 p-4 md:p-6">
+    <div className="mt-6 flex flex-col gap-6">
+      <label className="block">
+        <span className="label">Status</span>
+        <select className="field" defaultValue={status} disabled={busy} onChange={(e) => patch({ status: e.target.value }, 'Status updated')}>
+          {APPLICATION_STATUSES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+
       <div>
-        <h2 className="text-xl font-bold font-fraunces text-navy">Detail Lamaran</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Catat progress, follow-up, dan kontak agar proses apply tidak tercecer.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <label className="space-y-2">
-          <span className="text-sm font-bold text-navy">Status</span>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value as ApplicationStatus)}
-            className="input min-h-11 w-full focus:ring-2 focus:ring-primary"
-          >
-            {APPLICATION_STATUSES.map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-2">
-          <span className="text-sm font-bold text-navy">Tanggal apply</span>
-          <input
-            type="date"
-            value={appliedAt}
-            onChange={(event) => setAppliedAt(event.target.value)}
-            className="input min-h-11 w-full focus:ring-2 focus:ring-primary"
-          />
-        </label>
-
-        <label className="space-y-2">
-          <span className="text-sm font-bold text-navy">Follow-up berikutnya</span>
-          <input
-            type="date"
-            value={followUpAt}
-            onChange={(event) => setFollowUpAt(event.target.value)}
-            className="input min-h-11 w-full focus:ring-2 focus:ring-primary"
-          />
-        </label>
-
-        <label className="space-y-2">
-          <span className="text-sm font-bold text-navy">Nama kontak</span>
-          <input
-            value={contactName}
-            onChange={(event) => setContactName(event.target.value)}
-            className="input min-h-11 w-full focus:ring-2 focus:ring-primary"
-            placeholder="Nama recruiter / hiring manager"
-          />
-        </label>
-
-        <label className="space-y-2 md:col-span-2">
-          <span className="text-sm font-bold text-navy">Email / kontak</span>
-          <input
-            type="email"
-            value={contactEmail}
-            onChange={(event) => setContactEmail(event.target.value)}
-            className="input min-h-11 w-full focus:ring-2 focus:ring-primary"
-            placeholder="recruiter@company.com"
-          />
-        </label>
-
-        <label className="space-y-2 md:col-span-2">
-          <span className="text-sm font-bold text-navy">Notes</span>
-          <textarea
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className="input min-h-40 w-full resize-y focus:ring-2 focus:ring-primary"
-            placeholder="Contoh: Apply via LinkedIn, follow-up 5 hari lagi, highlight project portfolio React."
-          />
-        </label>
-      </div>
-
-      {(message || error) && (
-        <div
-          role="status"
-          className={`rounded-lg border p-3 text-sm font-semibold ${
-            error ? "border-error/20 bg-error/5 text-error" : "border-success/20 bg-success/5 text-success"
-          }`}
-        >
-          {error || message}
+        <label htmlFor="follow-up" className="label">Follow up on</label>
+        <div className="flex gap-2">
+          <input id="follow-up" type="date" className="field" defaultValue={followUpDate} key={followUpDate} disabled={busy} onChange={(e) => setFollowUp(e.target.value)} />
+          {followUpDate && (
+            <a className="btn shrink-0" href={`/api/applications/${id}/calendar`} aria-label="Add the follow-up to your calendar">
+              <CalendarPlus size={18} aria-hidden /> Calendar
+            </a>
+          )}
         </div>
-      )}
-
-      <div className="flex justify-stretch md:justify-end">
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn-primary flex min-h-11 w-full items-center justify-center gap-2 md:w-auto md:min-w-40"
-        >
-          {loading ? <Loader2 size={18} className="animate-spin" /> : message ? <CheckCircle2 size={18} /> : <Save size={18} />}
-          {loading ? "Menyimpan" : "Simpan Detail"}
-        </button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" className="chip" disabled={busy} onClick={() => setFollowUp(inDays(3))}>In 3 days</button>
+          <button type="button" className="chip" disabled={busy} onClick={() => setFollowUp(inDays(7))}>In a week</button>
+          {followUpDate && <button type="button" className="chip" disabled={busy} onClick={() => setFollowUp('')}>Clear</button>}
+        </div>
       </div>
-    </form>
+
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const note = String(new FormData(form).get('note') ?? '').trim();
+          if (note && (await patch({ note }, 'Note added'))) form.reset();
+        }}
+      >
+        <label htmlFor="note" className="label">Add to the timeline</label>
+        <textarea id="note" name="note" rows={2} maxLength={2000} className="field" placeholder="e.g. Recruiter called, interview on Monday" />
+        <button className="btn mt-2" disabled={busy}>Add note</button>
+      </form>
+
+      <details>
+        <summary className="btn btn-quiet -ml-3 cursor-pointer list-none">Contact and notes</summary>
+        <form
+          className="mt-2 flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            patch({ contactName: f.get('contactName'), contactEmail: f.get('contactEmail'), notes: f.get('notes') }, 'Saved');
+          }}
+        >
+          <label className="block">
+            <span className="label">Contact name</span>
+            <input name="contactName" className="field" defaultValue={contactName} autoComplete="off" />
+          </label>
+          <label className="block">
+            <span className="label">Contact email</span>
+            <input name="contactEmail" type="email" className="field" defaultValue={contactEmail} autoComplete="off" />
+          </label>
+          <label className="block">
+            <span className="label">Notes</span>
+            <textarea name="notes" rows={4} className="field" defaultValue={notes} />
+          </label>
+          <button className="btn self-start" disabled={busy}>Save</button>
+        </form>
+      </details>
+
+      <p role="status" aria-live="polite" className="meta min-h-5">{message}</p>
+    </div>
   );
 }
