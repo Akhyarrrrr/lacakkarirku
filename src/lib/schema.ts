@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, jsonb, timestamp, unique, boolean, index } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, integer, smallint, jsonb, timestamp, unique, boolean, index } from 'drizzle-orm/pg-core';
 
 export const authUsers = pgTable('auth_users', {
   id: text('id').primaryKey(),
@@ -65,10 +65,21 @@ export const jobs = pgTable('jobs', {
   expiresAt: timestamp('expires_at'),
   isActive: boolean('is_active').notNull().default(true),
   sourceReliability: text('source_reliability').notNull().default('unverified'),
+  fingerprint: text('fingerprint'),
+  externalId: text('external_id'),
+  sources: text('sources').array().notNull().default([]),
+  remoteScope: text('remote_scope').notNull().default('unknown'),
+  workMode: text('work_mode').notNull().default('unknown'),
+  lastSeenAt: timestamp('last_seen_at').defaultNow(),
+  liveStatus: text('live_status').notNull().default('unknown'),
+  liveCheckedAt: timestamp('live_checked_at'),
+  isDemo: boolean('is_demo').notNull().default(false),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => [
   unique('unique_link_source').on(table.link, table.source),
+  index('jobs_fingerprint_idx').on(table.fingerprint),
+  index('jobs_active_posted_idx').on(table.isActive, table.postedAt),
 ]);
 
 export const cvData = pgTable('cv_data', {
@@ -100,6 +111,9 @@ export const careerProfiles = pgTable('career_profiles', {
   skills: text('skills').array(),
   industries: text('industries').array(),
   notes: text('notes'),
+  keywords: text('keywords').array(),
+  locations: text('locations').array(),
+  excludeKeywords: text('exclude_keywords').array(),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
@@ -113,7 +127,13 @@ export const matches = pgTable('matches', {
   experienceMatch: integer('experience_match'),
   keywordsMatch: integer('keywords_match'),
   breakdown: jsonb('breakdown'),
+  fit: smallint('fit'),
+  reasons: jsonb('reasons'),
+  flags: jsonb('flags'),
+  method: text('method').default('rules'),
+  summary: text('summary'),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => [
   unique('unique_job_cv').on(table.jobId, table.cvId),
 ]);
@@ -130,8 +150,44 @@ export const applications = pgTable('applications', {
   appliedAt: timestamp('applied_at'),
   followUpAt: timestamp('follow_up_at'),
   lastStatusChangedAt: timestamp('last_status_changed_at').defaultNow(),
+  deepEvalRequestedAt: timestamp('deep_eval_requested_at'),
+  events: jsonb('events').notNull().default([]),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => [
   unique('unique_user_job_application').on(table.userId, table.jobId),
 ]);
+
+export const dismissals = pgTable('dismissals', {
+  userId: text('user_id').notNull(),
+  jobId: uuid('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [unique('unique_user_job_dismissal').on(table.userId, table.jobId)]);
+
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull(),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const pushLog = pgTable('push_log', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull(),
+  kind: text('kind').notNull(),
+  sentAt: timestamp('sent_at').notNull().defaultNow(),
+}, (table) => [index('push_log_user_sent_idx').on(table.userId, table.sentAt)]);
+
+export const sourceRuns = pgTable('source_runs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  source: text('source').notNull(),
+  runner: text('runner').notNull(),
+  startedAt: timestamp('started_at').notNull().defaultNow(),
+  finishedAt: timestamp('finished_at'),
+  found: integer('found').notNull().default(0),
+  inserted: integer('inserted').notNull().default(0),
+  updated: integer('updated').notNull().default(0),
+  error: text('error'),
+}, (table) => [index('source_runs_source_started_idx').on(table.source, table.startedAt)]);
