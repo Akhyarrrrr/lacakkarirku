@@ -10,7 +10,7 @@ import type { RawJob } from '@/lib/jobs/types';
 import { isSafeUrl } from '@/lib/safe-url';
 import { applications, jobs, matches } from '@/lib/schema';
 import { inferJobSource } from '@/lib/source';
-import { and } from 'drizzle-orm';
+import { and, or } from 'drizzle-orm';
 
 const text = (body: Record<string, unknown>, key: string, max = 20_000) =>
   typeof body[key] === 'string' ? (body[key] as string).trim().slice(0, max) : '';
@@ -46,7 +46,10 @@ export async function POST(request: Request) {
 
   // A job someone else's collector already found is used as it is: one user's typing never rewrites a shared row.
   const findJob = () =>
-    db.select({ id: jobs.id }).from(jobs).where(and(eq(jobs.fingerprint, normalized.fingerprint), eq(jobs.isDemo, false)));
+    db
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(and(eq(jobs.isDemo, false), or(eq(jobs.fingerprint, normalized.fingerprint), eq(jobs.link, normalized.link))));
   let [job] = await findJob();
   if (!job) {
     await ingestJobs(source, 'manual', [raw]);
