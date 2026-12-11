@@ -1,69 +1,50 @@
-import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-session";
-import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { careerProfiles } from "@/lib/schema";
-import { readInteger, readJsonObject, readString, readStringArray } from "@/lib/request";
+import { NextResponse } from 'next/server';
+import { eq } from 'drizzle-orm';
+import { auth } from '@/lib/auth-session';
+import { db } from '@/lib/db';
+import { isDemoUser } from '@/lib/demo';
+import { scoreJobsForUser } from '@/lib/fit/run';
+import { readJsonObject, readString, readStringArray } from '@/lib/request';
+import { careerProfiles } from '@/lib/schema';
+
+const LEVELS = new Set(['junior', 'mid', 'senior']);
+const list = (body: Record<string, unknown>, key: string) =>
+  [...new Set(readStringArray(body, key).map((s) => s.slice(0, 60)))].slice(0, 30);
 
 export async function GET() {
   const { userId } = await auth();
-
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const profile = await db.query.careerProfiles.findFirst({
-    where: eq(careerProfiles.userId, userId),
-  });
-
-  return NextResponse.json({ profile });
+  if (!userId) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+  const [profile] = await db.select().from(careerProfiles).where(eq(careerProfiles.userId, userId));
+  return NextResponse.json({ profile: profile ?? null });
 }
 
+/** Saves what to look for, then rescores this user's jobs so Today reflects it at once. */
 export async function PUT(request: Request) {
   const { userId } = await auth();
+  if (!userId) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+  if (await isDemoUser(userId)) return NextResponse.json({ error: 'The demo profile cannot be changed' }, { status: 403 });
 
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  let body: Record<string, unknown>;
   try {
-    const body = await readJsonObject(request);
-    const salaryMin = readInteger(body, "salaryMin");
-    const salaryMax = readInteger(body, "salaryMax");
-
-    if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
-      return NextResponse.json({
-        error: "Salary minimum tidak boleh lebih besar dari salary maksimum.",
-      }, { status: 400 });
-    }
-
-    const values = {
-      userId,
-      targetRole: readString(body, "targetRole") || null,
-      targetLevel: readString(body, "targetLevel") || null,
-      preferredLocation: readString(body, "preferredLocation") || null,
-      workModes: readStringArray(body, "workModes"),
-      salaryMin,
-      salaryMax,
-      currency: readString(body, "currency") || "IDR",
-      skills: readStringArray(body, "skills"),
-      industries: readStringArray(body, "industries"),
-      notes: readString(body, "notes") || null,
-      updatedAt: new Date(),
-    };
-
-    const [profile] = await db.insert(careerProfiles).values({
-      ...values,
-      createdAt: new Date(),
-    }).onConflictDoUpdate({
-      target: careerProfiles.userId,
-      set: values,
-    }).returning();
-
-    return NextResponse.json({ success: true, profile });
-  } catch (error) {
-    return NextResponse.json({
-      error: error instanceof Error ? error.message : "Gagal menyimpan career profile.",
-    }, { status: 400 });
+    body = await readJsonObject(request);
+  } catch {
+    return NextResponse.json({ error: 'Send a JSON body' }, { status: 400 });
   }
+  const level = readString(body, 'targetLevel');
+  if (level && !LEVELS.has(level)) return NextResponse.json({ error: 'Level is junior, mid or senior' }, { status: 400 });
+
+  const values = {
+    keywords: list(body, 'keywords'),
+    skills: list(body, 'skills'),
+    locations: list(body, 'locations'),
+    excludeKeywords: list(body, 'excludeKeywords'),
+    targetLevel: level || null,
+    updatedAt: new Date(),
+  };
+  await db
+    .insert(careerProfiles)
+    .values({ userId, ...values })
+    .onConflictDoUpdate({ target: careerProfiles.userId, set: values });
+  const rescored = await scoreJobsForUser(userId, new Date(0));
+  return NextResponse.json({ success: true, rescored });
 }

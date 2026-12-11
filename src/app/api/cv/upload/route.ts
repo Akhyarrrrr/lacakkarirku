@@ -14,7 +14,7 @@ function getErrorMessage(error: unknown) {
 export async function POST(request: Request) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in first" }, { status: 401 });
   }
   if (await isDemoUser(userId)) {
     return NextResponse.json({ error: "CV upload is off in the demo" }, { status: 403 });
@@ -31,20 +31,20 @@ export async function POST(request: Request) {
 
     if (!file) {
       console.error("[CV Upload] No file found in form data");
-      return NextResponse.json({ error: "File tidak ditemukan dalam unggahan." }, { status: 400 });
+      return NextResponse.json({ error: "No file in the upload." }, { status: 400 });
     }
     if (!name || name.length > 80 || targetRole.length > 120) {
-      return NextResponse.json({ error: "Nama CV wajib diisi dan panjang field tidak valid." }, { status: 400 });
+      return NextResponse.json({ error: "Give the CV a name (up to 80 characters)." }, { status: 400 });
     }
 
     console.log(`[CV Upload] File received: ${file.name}, Size: ${file.size}, Type: ${file.type}`);
 
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "Ukuran file maksimal 5MB." }, { status: 400 });
+      return NextResponse.json({ error: "The file is over 5 MB." }, { status: 400 });
     }
 
     if (file.type !== "application/pdf" && !file.name.endsWith(".pdf")) {
-      return NextResponse.json({ error: "Hanya file PDF yang diperbolehkan." }, { status: 400 });
+      return NextResponse.json({ error: "Only PDF files work." }, { status: 400 });
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -60,14 +60,14 @@ export async function POST(request: Request) {
       console.error("[CV Upload] PDF Parse Internal Error:", pdfError);
 
       return NextResponse.json({ 
-        error: "Gagal membaca isi file PDF. Pastikan file PDF Anda tidak terproteksi password atau rusak.",
+        error: "Could not read the PDF. Check that it is not password-protected or damaged.",
         details: getErrorMessage(pdfError)
       }, { status: 500 });
     }
 
     if (!text || text.trim().length === 0) {
       console.error("[CV Upload] Extracted text is empty");
-      return NextResponse.json({ error: "Teks tidak ditemukan dalam PDF ini. Pastikan PDF bukan hasil scan gambar (OCR)." }, { status: 400 });
+      return NextResponse.json({ error: "This PDF has no text in it. A scanned image will not work; export the PDF from your editor." }, { status: 400 });
     }
 
     // Clean text: remove extra whitespace and non-printable characters
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     } catch (aiError: unknown) {
       console.error("[CV Upload] AI Analysis Error:", aiError);
       return NextResponse.json({ 
-        error: "Gagal menganalisis CV menggunakan AI. Silakan coba lagi dalam beberapa saat.",
+        error: "The AI could not read the CV. Try again in a moment.",
         details: getErrorMessage(aiError)
       }, { status: 500 });
     }
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("[CV Upload] Global Error:", error);
     return NextResponse.json({ 
-      error: "Terjadi kesalahan sistem yang tidak terduga saat memproses CV.",
+      error: "Something went wrong while processing the CV.",
       details: getErrorMessage(error)
     }, { status: 500 });
   }
