@@ -5,6 +5,8 @@ import { briefTopJobs } from '@/lib/fit/brief';
 import { scoreJobsForUser } from '@/lib/fit/run';
 import { expireJobs } from '@/lib/jobs/freshness';
 import { sendDigest, sendFollowUps } from '@/lib/push';
+import { demoEmail } from '@/lib/demo';
+import { resetDemo } from '@/lib/demo/reset';
 import { authUsers } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
@@ -15,15 +17,16 @@ export async function GET(request: Request) {
   if (rejected) return rejected;
   const expired = await expireJobs();
   const since = new Date(Date.now() - 26 * 3_600_000);
-  const demoEmail = (process.env.DEMO_EMAIL || '').toLowerCase();
+  const demoReset = await resetDemo();
+  const demoAddress = demoEmail();
   const scored: Record<string, number> = {};
   const briefed: Record<string, number> = {};
   const pushed: Record<string, number> = {};
   for (const user of await db.select({ id: authUsers.id, email: authUsers.email }).from(authUsers)) {
-    const demo = user.email.toLowerCase() === demoEmail;
+    const demo = Boolean(demoAddress) && user.email.toLowerCase() === demoAddress;
     scored[user.id] = await scoreJobsForUser(user.id, since, { demo });
     if (!demo && process.env.GROQ_API_KEY) briefed[user.id] = await briefTopJobs(user.id);
     if (!demo) pushed[user.id] = (await sendDigest(user.id, new Date(Date.now() - 24 * 3_600_000))) + (await sendFollowUps(user.id));
   }
-  return NextResponse.json({ ok: true, expired, scored, briefed, pushed });
+  return NextResponse.json({ ok: true, expired, demoReset, scored, briefed, pushed });
 }

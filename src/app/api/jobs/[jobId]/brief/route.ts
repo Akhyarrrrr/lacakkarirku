@@ -4,15 +4,15 @@ import { auth } from '@/lib/auth-session';
 import { db } from '@/lib/db';
 import { aiBrief, briefsToday, candidateText, saveBrief } from '@/lib/fit/brief';
 import { scoreJobsForUser } from '@/lib/fit/run';
-import { authUsers, jobs, matches } from '@/lib/schema';
+import { jobs, matches } from '@/lib/schema';
+import { isDemoUser } from '@/lib/demo';
 
 const ON_DEMAND_LIMIT = 50;
 
 export async function POST(_request: Request, { params }: { params: Promise<{ jobId: string }> }) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
-  const [user] = await db.select({ email: authUsers.email }).from(authUsers).where(eq(authUsers.id, userId));
-  if (user && user.email.toLowerCase() === (process.env.DEMO_EMAIL || '').toLowerCase()) {
+  if (await isDemoUser(userId)) {
     return NextResponse.json({ error: 'AI briefs are off in the demo' }, { status: 403 });
   }
   if ((await briefsToday(userId)) >= ON_DEMAND_LIMIT) {

@@ -1,3 +1,4 @@
+import { isDemoUser } from '@/lib/demo';
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth-session';
 import { getSearchProfile } from '@/lib/profile';
@@ -9,6 +10,7 @@ export const maxDuration = 300;
 async function runManualScrape() {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (await isDemoUser(userId)) return NextResponse.json({ error: 'Collecting is off in the demo' }, { status: 403 });
 
   const started = new Date();
   await runSources(serverSources, await getSearchProfile());

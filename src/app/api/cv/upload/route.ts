@@ -1,3 +1,4 @@
+import { isDemoUser } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth-session";
 import { parseCVWithAI } from "@/lib/cv-parser";
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (await isDemoUser(userId)) {
+    return NextResponse.json({ error: "CV upload is off in the demo" }, { status: 403 });
   }
 
   console.log(`[CV Upload] Starting for user: ${userId}`);
