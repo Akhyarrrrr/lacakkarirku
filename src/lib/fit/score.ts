@@ -11,10 +11,15 @@ export function scoreJob(job: FlagInput, candidateSkills: string[], profile: Sea
   const missing = required.filter((s) => !have.has(s));
   const flags = jobFlags(job, profile, now);
 
-  let fit = required.length >= 2 ? 1 + Math.round((4 * matched.length) / required.length) : 3;
+  const comparable = required.length >= 2 && have.size > 0;
+  let fit = comparable ? 1 + Math.round((4 * matched.length) / required.length) : 3;
   if (flags.includes('too-senior') || flags.includes('remote-restricted')) fit = Math.max(1, fit - 1);
 
   const parts = [matched.length && `Matches ${matched.join(', ')}`, missing.length && `Missing ${missing.join(', ')}`].filter(Boolean);
-  const reasons = required.length >= 2 ? [parts.join(' · ')] : ['Not enough detail in the posting to compare skills'];
+  const reasons = !have.size
+    ? ['Add a CV or your skills to compare this job']
+    : comparable
+      ? [parts.join(' · ')]
+      : ['Not enough detail in the posting to compare skills'];
   return { fit: fit as Fit['fit'], matched, missing, flags, reasons };
 }

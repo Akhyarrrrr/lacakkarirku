@@ -14,6 +14,13 @@ export type FlagInput = {
 };
 
 const DAY = 86_400_000;
+const INDONESIAN_PLACES =
+  /indonesia|jakarta|bogor|depok|tangerang|bekasi|bandung|cimahi|surabaya|sidoarjo|gresik|malang|yogyakarta|jogja|sleman|bantul|semarang|solo|surakarta|medan|bali|denpasar|badung|makassar|palembang|batam|aceh|pekanbaru|padang|balikpapan|samarinda|manado|lampung|pontianak|banjarmasin|cirebon|tasikmalaya|kediri|jember|purwokerto|kab\.|kota |jawa|sumatera|kalimantan|sulawesi|banten|riau|papua|ntb|ntt/;
+
+/** Whether a job location sits inside one of the target places ("Indonesia" also covers its cities). */
+function inTarget(place: string, targets: string[]) {
+  return targets.some((t) => place.includes(t) || (t === 'indonesia' && INDONESIAN_PLACES.test(place)));
+}
 const TITLE_RANK: [RegExp, number][] = [
   [/\b(principal|distinguished|head of|director|vp|chief)\b/i, 4],
   [/\b(staff|lead|architect|manager)\b/i, 3],
@@ -46,9 +53,11 @@ export function jobFlags(job: FlagInput, profile: SearchProfile, now: Date): Fla
 
   const place = job.location.toLowerCase();
   const targets = profile.locations.filter((l) => !/remote/i.test(l)).map((l) => l.toLowerCase());
-  if ((job.workMode === 'onsite' || job.workMode === 'hybrid') && targets.length && !targets.some((t) => place.includes(t))) {
-    flags.push('onsite-elsewhere');
-  }
+  const officeBound =
+    job.workMode === 'onsite' ||
+    job.workMode === 'hybrid' ||
+    (job.workMode === 'unknown' && job.remoteScope === 'unknown' && place.trim() !== '' && !/remote|anywhere|wfh/.test(place));
+  if (officeBound && targets.length && !inTarget(place, targets)) flags.push('onsite-elsewhere');
   if (job.remoteScope === 'restricted') flags.push('remote-restricted');
 
   const limit = LEVEL_LIMIT[profile.level ?? 'junior'];

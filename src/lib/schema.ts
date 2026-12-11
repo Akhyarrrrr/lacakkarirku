@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, smallint, jsonb, timestamp, unique, boolean, index } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, integer, smallint, jsonb, timestamp, unique, uniqueIndex, boolean, index } from 'drizzle-orm/pg-core';
 
 export const authUsers = pgTable('auth_users', {
   id: text('id').primaryKey(),
@@ -121,7 +121,8 @@ export const careerProfiles = pgTable('career_profiles', {
 export const matches = pgTable('matches', {
   id: uuid('id').primaryKey().defaultRandom(),
   jobId: uuid('job_id').notNull().references(() => jobs.id),
-  cvId: uuid('cv_id').notNull().references(() => cvData.id),
+  cvId: uuid('cv_id').references(() => cvData.id),
+  userId: text('user_id'),
   matchScore: integer('match_score'),
   skillsMatch: integer('skills_match'),
   experienceMatch: integer('experience_match'),
@@ -136,6 +137,8 @@ export const matches = pgTable('matches', {
   updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => [
   unique('unique_job_cv').on(table.jobId, table.cvId),
+  uniqueIndex('matches_user_job_unique').on(table.userId, table.jobId),
+  index('matches_user_fit_idx').on(table.userId, table.fit),
 ]);
 
 export const applications = pgTable('applications', {

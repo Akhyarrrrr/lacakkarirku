@@ -34,6 +34,9 @@ test('remote limited to a region outside Asia is restricted', () => {
   assert.equal(detectRemoteScope('Remote (Australia, Japan, Singapore)'), 'restricted');
   assert.equal(detectRemoteScope('Remote (Indonesia, Malaysia)'), 'indonesia');
   assert.equal(detectRemoteScope('Remote'), 'unknown');
+  assert.equal(detectRemoteScope('Remote (Armenia)'), 'restricted');
+  assert.equal(detectRemoteScope('Remote (Thailand)'), 'restricted');
+  assert.equal(detectRemoteScope('Remote (Worldwide)'), 'worldwide');
 });
 
 test('a US-based company hiring worldwide is not restricted', () => {

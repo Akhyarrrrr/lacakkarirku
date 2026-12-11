@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth-session";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { calculateMatch } from "@/lib/matcher";
-import { cvData, jobs } from "@/lib/schema";
+import { scoreJobsForUser } from "@/lib/fit/run";
+import { matches } from "@/lib/schema";
+import { and } from "drizzle-orm";
+import { jobs } from "@/lib/schema";
 import { inferJobSource } from "@/lib/source";
 
 function readString(body: Record<string, unknown>, key: string) {
@@ -83,17 +85,17 @@ export async function POST(request: Request) {
       },
     }).returning({ id: jobs.id });
 
-    const cv = await db.query.cvData.findFirst({
-      where: eq(cvData.userId, userId),
-    });
-
-    const match = cv ? await calculateMatch(savedJob.id, cv.id) : null;
+    await scoreJobsForUser(userId, new Date(Date.now() - 60_000));
+    const [match] = await db
+      .select({ fit: matches.fit })
+      .from(matches)
+      .where(and(eq(matches.userId, userId), eq(matches.jobId, savedJob.id)));
 
     return NextResponse.json({
       success: true,
       jobId: savedJob.id,
       source,
-      matchScore: match?.matchScore ?? null,
+      fit: match?.fit ?? null,
     });
   } catch (error) {
     return NextResponse.json({

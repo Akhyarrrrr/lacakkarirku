@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth-session";
 import { parseCVWithAI } from "@/lib/cv-parser";
-import { runBatchMatch } from "@/lib/matcher";
+import { scoreJobsForUser } from "@/lib/fit/run";
 import { extractPdfText } from "@/lib/pdf";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     // Batch matching
     try {
       console.log("[CV Upload] Starting batch match...");
-      await runBatchMatch(userId, 100, parsedData.cvId);
+      await scoreJobsForUser(userId, new Date(0));
       console.log("[CV Upload] Batch match complete");
     } catch (matchError) {
       console.warn("[CV Upload] Match calculation failed:", matchError);

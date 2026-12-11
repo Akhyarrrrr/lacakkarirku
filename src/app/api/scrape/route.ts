@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth-session';
 import { getSearchProfile } from '@/lib/profile';
 import { runSources, serverSources } from '@/lib/sources';
-import { runBatchMatch } from '@/lib/matcher';
+import { scoreJobsForUser } from '@/lib/fit/run';
 
 export const maxDuration = 300;
 
@@ -10,8 +10,9 @@ async function runManualScrape() {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  const started = new Date();
   await runSources(serverSources, await getSearchProfile());
-  await runBatchMatch(userId);
+  await scoreJobsForUser(userId, started);
   return NextResponse.json({ success: true, timestamp: new Date().toISOString() });
 }
 

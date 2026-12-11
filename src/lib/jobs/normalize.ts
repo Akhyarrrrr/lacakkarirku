@@ -44,7 +44,7 @@ export function detectRemoteScope(text: string): RemoteScope {
   if (RESTRICTED.test(t)) return 'restricted';
   if (REMOTE.test(t) && INDONESIA.test(t)) return 'indonesia';
   if (WORLDWIDE.test(t)) return 'worldwide';
-  if (REMOTE.test(t) && ELSEWHERE.test(t)) return 'restricted';
+  if (REMOTE.test(t) && (ELSEWHERE.test(t) || /remote\s*\([^)]+\)/.test(t))) return 'restricted';
   return 'unknown';
 }
 

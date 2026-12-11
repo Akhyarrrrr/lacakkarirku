@@ -82,3 +82,23 @@ test('seniority lowers the score by one', () => {
 test('too little detail scores a neutral 3', () => {
   assert.equal(scoreJob(job({ description: 'Great team, apply now.' }), many, profile, now).fit, 3);
 });
+
+const indonesiaProfile: SearchProfile = { ...profile, locations: ['Indonesia', 'Remote'] };
+
+test('Indonesian cities count as Indonesia', () => {
+  for (const location of ['On-site · Setiabudi, Jakarta Selatan', 'Gunung Putri, Kab. Bogor', 'Kemantren Gondokusuman, Yogyakarta']) {
+    assert.ok(!jobFlags(job({ workMode: 'onsite', remoteScope: 'unknown', location }), indonesiaProfile, now).includes('onsite-elsewhere'), location);
+  }
+});
+
+test('a city abroad with no remote mention is onsite elsewhere', () => {
+  assert.ok(jobFlags(job({ workMode: 'unknown', remoteScope: 'unknown', location: 'Ahmedabad, Gujarat, India' }), indonesiaProfile, now).includes('onsite-elsewhere'));
+  assert.ok(!jobFlags(job({ workMode: 'unknown', remoteScope: 'unknown', location: 'Remote' }), indonesiaProfile, now).includes('onsite-elsewhere'));
+  assert.ok(!jobFlags(job({ workMode: 'unknown', remoteScope: 'unknown', location: '' }), indonesiaProfile, now).includes('onsite-elsewhere'));
+});
+
+test('without any candidate skills the score stays neutral', () => {
+  const fit = scoreJob(job({ description: 'React and TypeScript' }), [], profile, now);
+  assert.equal(fit.fit, 3);
+  assert.match(fit.reasons[0], /CV|skills/);
+});

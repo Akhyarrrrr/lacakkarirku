@@ -19,7 +19,7 @@ type ManualJobResponse = {
   success?: boolean;
   error?: string;
   source?: string;
-  matchScore?: number | null;
+  fit?: number | null;
 };
 
 const initialState: ManualJobFormState = {
@@ -66,7 +66,7 @@ export default function ManualJobForm() {
         return;
       }
 
-      const matchText = typeof data.matchScore === "number" ? ` Match ${data.matchScore}%.` : "";
+      const matchText = typeof data.fit === "number" ? ` Fit ${data.fit}/5.` : "";
       setMessage(`Lowongan tersimpan dari ${data.source || "Manual"}.${matchText}`);
       setForm(initialState);
       router.refresh();
