@@ -3,7 +3,7 @@
 import { Circle, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { InboxJob } from '@/lib/inbox-sort';
 import { ago } from '@/lib/job-display';
 import { JobCard } from './JobCard';
@@ -17,33 +17,27 @@ const THRESHOLD = 100; // px
 const VELOCITY = 500; // px per second
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduced;
+const REDUCED = '(prefers-reduced-motion: reduce)';
+function subscribeReduced(onChange: () => void) {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
 }
+const useReducedMotion = () => useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
 
 function CountUp({ to, reduced }: { to: number; reduced: boolean }) {
-  const [n, setN] = useState(reduced ? to : 0);
+  const [n, setN] = useState(0);
   useEffect(() => {
-    if (reduced) return setN(to);
+    if (reduced) return;
     const started = performance.now();
-    let frame = 0;
-    const tick = (t: number) => {
+    let frame = requestAnimationFrame(function tick(t) {
       const p = Math.min(1, (t - started) / 700);
       setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
       if (p < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
+    });
     return () => cancelAnimationFrame(frame);
   }, [to, reduced]);
-  return <>{n}</>;
+  return <>{reduced ? to : n}</>;
 }
 
 export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs: InboxJob[]; newCount: number; lastRun: string | null; nowIso: string; children?: React.ReactNode }) {

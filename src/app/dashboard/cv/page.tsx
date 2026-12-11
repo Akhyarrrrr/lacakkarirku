@@ -57,7 +57,7 @@ export default async function CVPage() {
                     <p className="meta">{cv.targetRole || 'No target role'} · read {cv.parsedAt ? shortDate(cv.parsedAt) : 'not yet'}</p>
                   </div>
                   {cv.isDefault ? (
-                    <span className="chip shrink-0" aria-checked="true" role="note">Default</span>
+                    <span className="chip shrink-0 border-pen bg-pen-wash">Default</span>
                   ) : (
                     <form action={makeDefault}>
                       <input type="hidden" name="cvId" value={cv.id} />
