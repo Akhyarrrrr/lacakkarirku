@@ -2,7 +2,9 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@/lib/db'
 import { authAccounts, authSessions, authUsers, authVerifications } from '@/lib/schema'
+import { APIError } from 'better-auth/api'
 import { sendEmail } from '@/lib/email'
+import { isAllowedEmail } from '@/lib/allowlist'
 
 const baseURL = process.env.BETTER_AUTH_URL || 'http://localhost:3000'
 
@@ -35,6 +37,18 @@ export const betterAuthInstance = betterAuth({
       subject: 'Verifikasi email LacakKarirku',
       html: `<p>Selamat datang di LacakKarirku.</p><p><a href="${url}">Verifikasi email</a></p>`,
     }),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (!isAllowedEmail(user.email)) {
+            throw new APIError('FORBIDDEN', { message: 'Sign-up is closed. Try the demo instead.' })
+          }
+          return { data: user }
+        },
+      },
+    },
   },
   advanced: { database: { generateId: 'uuid' }, useSecureCookies: process.env.NODE_ENV === 'production' },
 })
