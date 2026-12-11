@@ -9,7 +9,7 @@ const stamp = () => new Date().toISOString();
 async function step(name: string, fn: () => Promise<unknown>) {
   try {
     const result = await fn();
-    console.log(`${stamp()} ${name}: ${typeof result === 'number' ? result : 'done'}`);
+    console.log(`${stamp()} ${name}: ${typeof result === 'number' || typeof result === 'string' ? result : 'done'}`);
   } catch (e) {
     console.error(`${stamp()} ${name} failed: ${e instanceof Error ? e.message : e}`);
   }
@@ -27,6 +27,7 @@ async function main() {
   const { scoreJobsForUser } = await import('../src/lib/fit/run');
   const { sendInstantAlerts } = await import('../src/lib/push');
   const { demoEmail } = await import('../src/lib/demo');
+  const { syncCareerOps } = await import('./career-ops');
 
   console.log(`${stamp()} collector start`);
   const started = new Date();
@@ -42,6 +43,7 @@ async function main() {
     return sent;
   });
   await step('liveness', () => checkLiveness());
+  await step('career-ops', async () => JSON.stringify(await syncCareerOps()));
   console.log(`${stamp()} collector end`);
 }
 

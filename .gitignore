@@ -50,3 +50,4 @@ next-env.d.ts
 # laptop collector output
 /collector/collector.log
 /.impeccable/
+/collector/.career-ops-sync.json
