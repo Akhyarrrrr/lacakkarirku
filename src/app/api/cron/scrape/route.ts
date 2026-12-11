@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { runBatchMatchForAllCVs } from "@/lib/matcher";
-import { scrapeAllSources, summarizeScrapeResults } from "@/lib/scrapers";
+import { getSearchProfile } from "@/lib/profile";
+import { runSources, serverSources } from "@/lib/sources";
 
 export const dynamic = 'force-dynamic'; // prevent caching
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization');
@@ -20,13 +22,9 @@ export async function GET(request: Request) {
   try {
     console.log("[CRON] Starting weekly job scraping...");
     
-    const results = await scrapeAllSources();
-    const summary = summarizeScrapeResults(results);
+    await runSources(serverSources, await getSearchProfile());
     await runBatchMatchForAllCVs();
-    
-    console.log("[CRON] Scraping completed:", summary);
-    
-    return NextResponse.json({ success: true, results, summary });
+    return NextResponse.json({ success: true });
   } catch (error: unknown) {
     console.error("[CRON] Error during scraping:", error);
     return NextResponse.json({

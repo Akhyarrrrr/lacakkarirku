@@ -1,0 +1,84 @@
+{
+ "count": 3,
+ "jobs": [
+  {
+   "id": 256541,
+   "name": "Junior React and Next.js Developer, Learn on the Job, Fully Remote, Training Provided",
+   "slug": "junior-react-and-next-js-developer-learn-on-the-job-fully-remote-training-provided",
+   "company": {
+    "code": "semprove-inc",
+    "name": "SUpost"
+   },
+   "company_name": "SUpost",
+   "description": "<p>About SUpost:</p>\n\n<p>SUpost is a friendly online marketplace for university students. Students use it to buy and sell textbooks and bikes, find housing and roommates, and connect with each other. Think of a university-only Facebook Marketplace that people actually trust. We've been running for more than ten years, we're profitable, and about 131,000 people use the site each year.</p>\n\n<p>We're a small, relaxed team, and we're looking for junior developers who want to learn. You don't need to know everything already. You'll be learning alongside the founder, who will help you along the way.",
+   "qualifications": "<ul>\n\t<li>Some experience with React from school, tutorials or personal projects</li>\n\t<li>Basic JavaScript, HTML and CSS</li>\n\t<li>Able to communicate in English</li>\n\t<li>Eager to learn and happy to ask questions</li>\n\t<li>Able to overlap a few hours a day with US Pacific time<!-- notionvc: dbe40a73-3fe5-4842-9620-b8ba4642d071 --></li>\n</ul>\n\n<p><!-- notionvc: 14a31fea-4ceb-416c-8808-648820867fa4 --></p>",
+   "activation_date": "2026-11-11T05:50:36.951526+00:00",
+   "is_work_from_home": true,
+   "is_hybrid": false,
+   "tenure": "Full time",
+   "google_location": {
+    "address_components": {
+     "city": "San Francisco",
+     "country": "United States",
+     "region": "San Francisco County"
+    }
+   },
+   "base_salary": null,
+   "maximum_salary": null,
+   "salary_currency": null
+  },
+  {
+   "id": 276647,
+   "name": "Backend Developer",
+   "slug": "backend-developer",
+   "company": {
+    "code": "pt-adi-data-informatika",
+    "name": "PT Adi Data Informatika"
+   },
+   "company_name": "PT Adi Data Informatika",
+   "description": "<p>- Minimum Bachelor's Degree (S1) in Information Technology, Computer Science, Information Systems, or a related field.</p>\n\n<p>- Hands-on experience with Java Spring Boot for backend development.</p>\n\n<p>- Experience with OCP (OpenShift Container Platform) and/or Kubernetes.</p>\n\n<p>- Good understanding of event-driven architecture using Apache Kafka and/or RabbitMQ.</p>\n\n<p>- Familiarity with CI/CD pipelines and deployment processes.</p>\n\n<p>- Comfortable using AI Coding Tools to accelerate and improve development productivity.</p>\n\n<p>- Understanding of frontend technologies, particularly",
+   "qualifications": "<p>- Minimum Bachelor's Degree (S1) in Information Technology, Computer Science, Information Systems, or a related field.</p>\n\n<p>- Hands-on experience with Java Spring Boot for backend development.</p>\n\n<p>- Experience with OCP (OpenShift Container Platform) and/or Kubernetes.</p>\n\n<p>- Good understanding of event-driven architecture using Apache Kafka and/or RabbitMQ.</p>\n\n<p>- Familiarity with CI/CD pipelines and deployment processes.</p>\n\n<p>- Comfortable using AI Coding Tools to accelerate and improve development productivity.</p>\n\n<p>- Understanding of frontend technologies, particularly",
+   "activation_date": "2026-12-07T10:03:43.945332+00:00",
+   "is_work_from_home": false,
+   "is_hybrid": false,
+   "tenure": "Full time",
+   "google_location": {
+    "address_components": {
+     "address_line_1": "Jalan Raya Perjuangan, Kebon Jeruk Kel., Kebon Jeruk",
+     "city": "Central Jakarta",
+     "country": "Indonesia",
+     "region": "DKI Jakarta"
+    }
+   },
+   "base_salary": null,
+   "maximum_salary": null,
+   "salary_currency": null
+  },
+  {
+   "id": 276339,
+   "name": "LLM Engineer",
+   "slug": "llm-engineer-2",
+   "company": {
+    "code": "code-id",
+    "name": "Code.id"
+   },
+   "company_name": "Code.id",
+   "description": "<ul>\n\t<li>Design, develop, and maintain AI-powered applications using Large Language Models (LLMs).</li>\n\t<li>Develop and implement Agentic AI solutions and autonomous AI workflows.</li>\n\t<li>Build and integrate AI capabilities such as Tool Calling, Retrieval-Augmented Generation (RAG), and Intent Classification.</li>\n\t<li>Implement AI memory management, skills, and reasoning capabilities.</li>\n\t<li>Develop and optimize AI agent orchestration using frameworks such as ReAct.</li>\n\t<li>Apply Chain-of-Thought (CoT) approaches to improve AI reasoning and problem-solving capabilities.</li>\n\t<li>Dev",
+   "qualifications": "<ul>\n\t<li>Experience in LLM Engineer Min 1 year</li>\n\t<li>Experience or understanding of Full-stack Development (Front-end &amp; Back-end).</li>\n\t<li>Knowledge of Agentic AI Development and Governed Vibe Coding.</li>\n\t<li>Familiar with CI/CD implementation.</li>\n\t<li>Understanding of Tool Calling, RAG, Intent Classification, Memory, Skills, ReAct, and Chain-of-Thought (CoT).</li>\n\t<li>Good analytical and problem-solving skills.</li>\n</ul>",
+   "activation_date": "2026-11-30T01:56:22.799097+00:00",
+   "is_work_from_home": false,
+   "is_hybrid": false,
+   "tenure": "Full time",
+   "google_location": {
+    "address_components": {
+     "city": "South Jakarta",
+     "country": "Indonesia",
+     "region": "DKI Jakarta"
+    }
+   },
+   "base_salary": null,
+   "maximum_salary": null,
+   "salary_currency": null
+  }
+ ]
+}

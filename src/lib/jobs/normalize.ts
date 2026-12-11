@@ -15,7 +15,7 @@ function normCompany(company: string) {
     .join(' ');
 }
 
-function normTitle(title: string) {
+export function normTitle(title: string) {
   return fold(title)
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
     .split(/\s[-–|]\s/)[0]

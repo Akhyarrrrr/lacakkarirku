@@ -1,0 +1,53 @@
+{
+ "data": {
+  "docs": [
+   {
+    "id": "6a86d11e49a7190011299495",
+    "slug": "full-stack-developer-java-react",
+    "role": "Full Stack Developer (Java - React JS)",
+    "employmentTypes": [
+     "fullTime"
+    ],
+    "workplaceType": "onSite",
+    "publishedAt": "2026-08-20T10:04:14.520Z",
+    "status": "active",
+    "salaryRange": {
+     "start": 8000000,
+     "end": 10000000
+    },
+    "city": {
+     "id": 158,
+     "name": "Jakarta Selatan"
+    },
+    "country": {
+     "id": 102,
+     "name": "Indonesia"
+    },
+    "company": {
+     "name": "PT Lawencon Internasional",
+     "slug": "pt-lawencon-internasional"
+    },
+    "skills": [
+     {
+      "name": "Agile Methodology"
+     },
+     {
+      "name": "React Js"
+     },
+     {
+      "name": "Next Js"
+     },
+     {
+      "name": "Java Springboot"
+     },
+     {
+      "name": "Java"
+     },
+     {
+      "name": "Structured Query Language (SQL)"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "totalCount": 3,
+ "jobs": [
+  {
+   "title": "Senior Back-end Developer",
+   "excerpt": "Lemon. io helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest.",
+   "companyName": "lemon.io",
+   "companySlug": "lemon-io",
+   "companyLogo": "https://cdn-images.himalayas.app/7q73pk07sy2xiwd47drvhwevk93r",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Australia",
+    "Austria",
+    "Belgium"
+   ],
+   "timezoneRestrictions": [],
+   "categories": [
+    "Fintech-Backend-Developer",
+    "Backend-Engineering",
+    "Backend-Development",
+    "Java-Backend-Developer",
+    "Backend-Engineer",
+    "Principal-Software-Engineer",
+    "AI-Backend-Engineer",
+    "API-Developer",
+    "Python-Backend-Developer",
+    "Backend-Developer-(Java-Spring-AWS)"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<p>Lemon.io helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We’ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.</p><p>Currently, we have a few open positions from our client. AI Native Cloud, an end-to-end platform for the full generative AI lifecycle, combining the fastest LLM inference engine with state-of-the-art GPU cloud infrastructure. The Cloud team builds the GPU Clusters flagship IaaS product that provides high-performance, AI-ready GPU clusters through a sel",
+   "pubDate": 1795719509,
+   "expiryDate": 1797702880,
+   "applicationLink": "https://himalayas.app/companies/lemon-io/jobs/senior-back-end-develope?utm_source=api",
+   "guid": "https://himalayas.app/companies/lemon-io/jobs/senior-back-end-develope"
+  },
+  {
+   "title": "React Developer",
+   "excerpt": "A stealth new app created by Fintros AI is launching in September 2021.",
+   "companyName": "Fintros",
+   "companySlug": "fintros",
+   "companyLogo": "",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Canada"
+   ],
+   "timezoneRestrictions": [],
+   "categories": [
+    "React-Developer",
+    "Front-End-Developer",
+    "Frontend-Engineer",
+    "React-Native-Developer",
+    "Web-Developer",
+    "React-Frontend-Developer",
+    "Frontend-React-Developer",
+    "React-Engineer",
+    "React-Software-Engineer",
+    "React-TypeScript-Developer",
+    "Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<div class=\"description\">\n<p>A stealth new app created by <a href=\"https://himalayas.app/companies/fintros\">Fintros</a> AI is launching in September 2021. In less than 180 days, our app has attracted 150,000 jobs across 500+ companies. By 2023, our company will power the talent attraction for over 25,000+ companies across over 10M+ jobs.</p>\n<p>We have an unfair advantage as our patent-pending document anonymization technology is on pace to solve one of the world's most important crises, human equality. We've built the \"Robinhood of career discovery\" and it's \"5x better than anything currently",
+   "pubDate": 1795625491,
+   "expiryDate": 1800809491,
+   "applicationLink": "https://himalayas.app/companies/fintros/jobs/react-developer?utm_source=api",
+   "guid": "https://himalayas.app/companies/fintros/jobs/react-developer"
+  },
+  {
+   "title": "React Developer",
+   "excerpt": "About The Job Accelerate your career with PradeepIT PradeepIT is one of the largest, globally recognized IT Consulting firm to connect Indias deeply vetted talent team to global customer.",
+   "companyName": "PradeepIT Consulting Services Pvt Ltd",
+   "companySlug": "pradeepit-consulting-services-pvt-ltd",
+   "companyLogo": "https://cdn-images.himalayas.app/6fab62ojb6wkuftxpvkflmbcqakl",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [],
+   "categories": [
+    "React-Developer",
+    "Front-End-Developer",
+    "React-Engineer",
+    "JavaScript-Developer",
+    "Web-Developer",
+    "React-Frontend-Developer",
+    "Frontend-React-Developer",
+    "React-Software-Engineer",
+    "React-TypeScript-Developer",
+    "Developer"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<h3>About The Job</h3><h3>Accelerate your career with PradeepIT</h3><p>PradeepIT is one of the largest, globally recognized IT Consulting firm to connect Indias deeply vetted talent team to global customer.</p><p>Were headquartered in Bengaluru, Silicon Valley of India. PradeepITs customers include SAP Lab, Bosch, Rolls-Royce, Daikin, Daimler and J&amp;J and hundreds of other Fortune 500 companies and fast-growing startups.</p><p>With continuous hard work and working remotely by choice, PradeepIT is certified as a Great Place to Work! Trusted by leading brands and fortune 500 companies from ar",
+   "pubDate": 1796058535,
+   "expiryDate": 1801242535,
+   "applicationLink": "https://himalayas.app/companies/pradeepit-consulting-services-pvt-ltd/jobs/react-developer?utm_source=api",
+   "guid": "https://himalayas.app/companies/pradeepit-consulting-services-pvt-ltd/jobs/react-developer"
+  }
+ ]
+}

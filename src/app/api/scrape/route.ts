@@ -1,28 +1,18 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth-session';
-import { scrapeAllSources, summarizeScrapeResults } from '@/lib/scrapers';
+import { getSearchProfile } from '@/lib/profile';
+import { runSources, serverSources } from '@/lib/sources';
 import { runBatchMatch } from '@/lib/matcher';
+
+export const maxDuration = 300;
 
 async function runManualScrape() {
   const { userId } = await auth();
+  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  console.log('Starting job scrape...');
-  
-  const results = await scrapeAllSources();
-  const summary = summarizeScrapeResults(results);
-
+  await runSources(serverSources, await getSearchProfile());
   await runBatchMatch(userId);
-
-  return NextResponse.json({
-    success: true,
-    data: results,
-    summary,
-    timestamp: new Date().toISOString()
-  });
+  return NextResponse.json({ success: true, timestamp: new Date().toISOString() });
 }
 
 export async function GET() {

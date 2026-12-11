@@ -1,0 +1,88 @@
+{
+ "jobCount": 3,
+ "jobs": [
+  {
+   "id": 168394,
+   "url": "https://jobicy.com/jobs/168394-senior-ai-product-engineer",
+   "jobSlug": "168394-senior-ai-product-engineer",
+   "jobTitle": "Senior AI Product Engineer",
+   "companySlug": "zone-co",
+   "companyName": "Zone &#038; Co",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/618aec90-221.png",
+   "jobIndustry": [
+    "Software Engineering"
+   ],
+   "jobType": [
+    "Contract"
+   ],
+   "jobTypeSlugs": [
+    "contract"
+   ],
+   "jobLevelSlugs": [
+    "director"
+   ],
+   "jobGeo": "UK",
+   "jobLevel": "Director",
+   "jobExcerpt": "Zone &amp; Company Software Consulting LLC (“Zone”) is the ERP-native AI platform for financial operations, purpose-built for organizations running on Oracle NetSuite. We are redefining how finance teams operate by delivering an AI-powered system that automates, connects, and scales financial workflows directly within the ERP. As the AI operating system for finance teams in NetSuite,&hellip;",
+   "jobDescription": "<p>Zone &amp; Company Software Consulting LLC (“Zone”) is the ERP-native AI platform for financial operations, purpose-built for organizations running on Oracle NetSuite. We are redefining how finance teams operate by delivering an AI-powered system that automates, connects, and scales financial workflows directly within the ERP.</p>\n<p>As the AI operating system for finance teams in NetSuite, Zone enables more than 4,500 customers worldwide to run smarter, faster, and with greater accuracy. Our platform spans the full financial lifecycle, including Quote-to-Cash, Procure-to-Pay, Treasury, Pay",
+   "pubDate": "2026-12-10T16:00:23+00:00",
+   "expiryDate": "2027-01-09T23:59:59+00:00"
+  },
+  {
+   "id": 168393,
+   "url": "https://jobicy.com/jobs/168393-engineering-manager-rewards",
+   "jobSlug": "168393-engineering-manager-rewards",
+   "jobTitle": "Engineering Manager, Rewards",
+   "companySlug": "consensys",
+   "companyName": "Consensys",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/19bbacf3-221.jpeg",
+   "jobIndustry": [
+    "Software Engineering"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [
+    "senior"
+   ],
+   "jobGeo": "EMEA,  USA",
+   "jobLevel": "Senior",
+   "jobExcerpt": "Please note that we are unable to consider applications from candidates based in France, Italy, or Germany for this role. Money is moving onto the internet, and the shift has a name: Open Money. This is money that is open, portable, agentic, and owned by you. MetaMask spent the last ten years building it; with&hellip;",
+   "jobDescription": "<p><em><strong>Please note that we are unable to consider applications from candidates based in France, Italy, or Germany for this role.</strong></em></p>\n<p>Money is moving onto the internet, and the shift has a name: <strong>Open Money. </strong>This is money that is open, portable, agentic, and owned by you. MetaMask spent the last ten years building it; with 100M+ downloads, users in ~190 countries, and trillions in cumulative transaction volume, it's the most trusted self-custodial financial platform on the internet. Now we're building the operating system for your money: one place to hol",
+   "pubDate": "2026-12-10T16:00:21+00:00",
+   "expiryDate": "2027-01-09T23:59:59+00:00",
+   "salaryMin": 185000,
+   "salaryMax": 261000,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "yearly"
+  },
+  {
+   "id": 168389,
+   "url": "https://jobicy.com/jobs/168389-assistant-vip-relationship-manager-western-europe",
+   "jobSlug": "168389-assistant-vip-relationship-manager-western-europe",
+   "jobTitle": "Assistant VIP Relationship Manager - Western Europe",
+   "companySlug": "okx",
+   "companyName": "OKX",
+   "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/c6a69151-221-1.png",
+   "jobIndustry": [
+    "Sales"
+   ],
+   "jobType": [
+    "Full-Time"
+   ],
+   "jobTypeSlugs": [
+    "full-time"
+   ],
+   "jobLevelSlugs": [],
+   "jobGeo": "Netherlands",
+   "jobLevel": "Any",
+   "jobExcerpt": "Who We Are At OKX, we believe that the future will be reshaped by crypto, and ultimately contribute to every individual's freedom. OKX is a leading crypto exchange, and the developer of OKX Wallet, giving millions access to crypto trading and decentralized crypto applications (dApps). OKX is also a trusted brand by hundreds of large&hellip;",
+   "jobDescription": "<h3><strong>Who We Are</strong></h3>\n<p>At <a href=\"https://jobicy.com/company/okx\" target=\"_blank\" rel=\"noopener\">OKX</a>, we believe that the future will be reshaped by crypto, and ultimately contribute to every individual's freedom.</p>\n<p>OKX is a leading crypto exchange, and the developer of OKX Wallet, giving millions access to crypto trading and decentralized crypto applications (dApps). OKX is also a trusted brand by hundreds of large institutions seeking access to crypto markets. We are safe and reliable, backed by our Proof of Reserves.</p>\n<p>Across our multiple offices globally, we",
+   "pubDate": "2026-12-10T15:59:05+00:00",
+   "expiryDate": "2027-01-09T23:59:59+00:00"
+  }
+ ]
+}
