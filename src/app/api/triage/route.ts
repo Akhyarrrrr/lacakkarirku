@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { auth } from '@/lib/auth-session';
 import { db } from '@/lib/db';
+import { isDemoUser } from '@/lib/demo';
 import { applications, dismissals, jobs } from '@/lib/schema';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,8 +18,9 @@ export async function POST(request: Request) {
   if (!UUID.test(jobId) || !DECISIONS.has(decision)) {
     return NextResponse.json({ error: 'Send { jobId, decision: "skip" | "save" | "undo" }' }, { status: 400 });
   }
-  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, jobId));
-  if (!job) return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+  const [job] = await db.select({ id: jobs.id, isDemo: jobs.isDemo }).from(jobs).where(eq(jobs.id, jobId));
+  // The demo account only sees demo jobs and everyone else only real ones.
+  if (!job || job.isDemo !== (await isDemoUser(userId))) return NextResponse.json({ error: 'Job not found' }, { status: 404 });
 
   if (decision === 'skip') {
     await db.insert(dismissals).values({ userId, jobId }).onConflictDoNothing();
