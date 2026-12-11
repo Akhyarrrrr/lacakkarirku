@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
+import { dashboardReturn } from '@/lib/dashboard-return'
 
 export default function AuthForm({ mode }: Readonly<{ mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset' }>) {
   const router = useRouter(), searchParams = useSearchParams()
@@ -11,7 +12,7 @@ export default function AuthForm({ mode }: Readonly<{ mode: 'sign-in' | 'sign-up
     event.preventDefault(); setLoading(true); setMessage('')
     const data = new FormData(event.currentTarget), email = String(data.get('email') || '').trim(), password = String(data.get('password') || ''), name = String(data.get('name') || '').trim()
     try {
-      if (mode === 'sign-in') { const r = await authClient.signIn.email({ email, password, callbackURL: '/dashboard' }); if (r.error) throw new Error(r.error.message); router.push('/dashboard'); router.refresh() }
+      if (mode === 'sign-in') { const next = dashboardReturn(searchParams.get('next')); const r = await authClient.signIn.email({ email, password, callbackURL: next }); if (r.error) throw new Error(r.error.message); router.push(next); router.refresh() }
       else if (mode === 'sign-up') { const r = await authClient.signUp.email({ name, email, password, callbackURL: '/dashboard' }); if (r.error) throw new Error(r.error.message); setMessage('Akun dibuat. Periksa email untuk verifikasi sebelum masuk.') }
       else if (mode === 'forgot') { const r = await authClient.requestPasswordReset({ email, redirectTo: '/reset-password' }); if (r.error) throw new Error(r.error.message); setMessage('Jika email terdaftar, tautan reset sudah dikirim.') }
       else { const r = await authClient.resetPassword({ newPassword: password, token: searchParams.get('token') || '' }); if (r.error) throw new Error(r.error.message); setMessage('Password berhasil diperbarui. Silakan masuk.') }
