@@ -22,9 +22,25 @@ async function main() {
   const { glintsSource } = await import('./glints');
   const { redditSource } = await import('./reddit');
   const { checkLiveness } = await import('./liveness');
+  const { db } = await import('../src/lib/db');
+  const { authUsers } = await import('../src/lib/schema');
+  const { scoreJobsForUser } = await import('../src/lib/fit/run');
+  const { sendInstantAlerts } = await import('../src/lib/push');
+  const { demoEmail } = await import('../src/lib/demo');
 
   console.log(`${stamp()} collector start`);
+  const started = new Date();
   await step('sources', async () => runSources([linkedinSource, glintsSource, redditSource], await getSearchProfile()));
+  // Strong new fits should not wait for tomorrow's digest.
+  await step('instant alerts', async () => {
+    let sent = 0;
+    for (const user of await db.select({ id: authUsers.id, email: authUsers.email }).from(authUsers)) {
+      if (user.email.toLowerCase() === demoEmail()) continue;
+      await scoreJobsForUser(user.id, started);
+      sent += await sendInstantAlerts(user.id, started);
+    }
+    return sent;
+  });
   await step('liveness', () => checkLiveness());
   console.log(`${stamp()} collector end`);
 }
