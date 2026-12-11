@@ -23,7 +23,10 @@ export async function POST(request: Request) {
   if (decision === 'skip') {
     await db.insert(dismissals).values({ userId, jobId }).onConflictDoNothing();
   } else if (decision === 'save') {
-    await db.insert(applications).values({ userId, jobId, status: 'Saved' }).onConflictDoNothing();
+    await db
+      .insert(applications)
+      .values({ userId, jobId, status: 'Saved', events: [{ at: new Date().toISOString(), kind: 'status', text: 'Saved' }] })
+      .onConflictDoNothing();
   } else {
     await db.batch([
       db.delete(dismissals).where(and(eq(dismissals.userId, userId), eq(dismissals.jobId, jobId))),

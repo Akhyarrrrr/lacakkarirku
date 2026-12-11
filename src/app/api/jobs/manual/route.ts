@@ -57,7 +57,10 @@ export async function POST(request: Request) {
   }
   if (!job) return NextResponse.json({ error: 'The job could not be saved, try again' }, { status: 500 });
 
-  await db.insert(applications).values({ userId, jobId: job.id, status: 'Saved' }).onConflictDoNothing();
+  await db
+    .insert(applications)
+    .values({ userId, jobId: job.id, status: 'Saved', events: [{ at: new Date().toISOString(), kind: 'status', text: 'Saved from a link' }] })
+    .onConflictDoNothing();
   await scoreJobsForUser(userId, new Date(Date.now() - 60_000));
   const [match] = await db.select({ fit: matches.fit }).from(matches).where(and(eq(matches.userId, userId), eq(matches.jobId, job.id)));
   return NextResponse.json({ success: true, jobId: job.id, source, fit: match?.fit ?? null });
