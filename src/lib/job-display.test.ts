@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ageFraction, ago, flagSentence, sourcesLine } from './job-display';
+import { ageFraction, ago, fitLabel, flagSentence, salaryLine, sourcesLine } from './job-display';
 
 const now = new Date('2026-12-11T12:00:00Z');
 const before = (ms: number) => new Date(now.getTime() - ms);
@@ -30,4 +30,16 @@ test('every flag has a plain sentence', () => {
   for (const f of ['stale', 'closed', 'onsite-elsewhere', 'remote-restricted', 'too-senior', 'excluded-keyword'] as const) {
     assert.ok(flagSentence(f).length > 10, f);
   }
+});
+
+test('salary reads in millions for rupiah and plainly otherwise', () => {
+  assert.equal(salaryLine(10_000_000, 16_000_000, 'IDR'), 'IDR 10–16 million / month');
+  assert.equal(salaryLine(8_500_000, null, 'IDR'), 'IDR 8.5 million / month');
+  assert.equal(salaryLine(90_000, 120_000, 'USD'), 'USD 90,000–120,000');
+  assert.equal(salaryLine(null, null, 'IDR'), null);
+});
+
+test('fit has a word for each step', () => {
+  assert.equal(fitLabel(5), 'Strong fit');
+  assert.equal(fitLabel(null), 'Not scored yet');
 });

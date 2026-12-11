@@ -44,3 +44,29 @@ export function placeLine(location: string, workMode: string): string {
   if (!mode || new RegExp(mode.replace('-', '.?'), 'i').test(location)) return location || mode || '';
   return location ? `${mode} · ${location}` : mode;
 }
+
+export const shortDate = (d: Date | string) =>
+  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' });
+
+const millions = (n: number) => `${Number((n / 1_000_000).toFixed(1))}`;
+
+export function salaryLine(min: number | null, max: number | null, currency: string | null): string | null {
+  if (!min && !max) return null;
+  const cur = currency || 'IDR';
+  if (cur === 'IDR' && (min ?? max ?? 0) >= 1_000_000) {
+    const range = min && max && min !== max ? `${millions(min)}–${millions(max)}` : millions((min || max)!);
+    return `IDR ${range} million / month`;
+  }
+  const f = (n: number) => n.toLocaleString('en-US');
+  return min && max && min !== max ? `${cur} ${f(min)}–${f(max)}` : `${cur} ${f((min || max)!)}`;
+}
+
+const FIT_LABELS = ['', 'Poor fit', 'Weak fit', 'Worth a look', 'Good fit', 'Strong fit'];
+export const fitLabel = (fit: number | null) => (fit ? FIT_LABELS[fit] : 'Not scored yet');
+
+const METHOD_LABELS: Record<string, string> = {
+  rules: 'Scored by rules from your skills and search profile',
+  ai: 'Scored by an AI read of the posting against your CV',
+  'career-ops': 'Scored by a career-ops deep evaluation',
+};
+export const methodLine = (method: string | null) => METHOD_LABELS[method ?? ''] ?? METHOD_LABELS.rules;

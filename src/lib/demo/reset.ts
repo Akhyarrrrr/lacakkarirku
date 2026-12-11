@@ -58,7 +58,7 @@ export async function resetDemo(now = new Date()): Promise<boolean> {
       appliedAt: app.status === 'Saved' ? null : at,
       followUpAt: app.followUpInDays == null ? null : new Date(now.getTime() + app.followUpInDays * day),
       lastStatusChangedAt: at, createdAt: at, updatedAt: at,
-      events: [{ at: at.toISOString(), status: app.status }],
+      events: [{ at: at.toISOString(), kind: 'status' as const, text: app.status }],
     });
   }
   await scoreJobsForUser(userId, new Date(0), { demo: true });
