@@ -3,7 +3,6 @@ import type { Flag } from './fit/flags';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
-const WINDOW_DAYS = 14;
 
 export function ago(date: Date | string | null, now = new Date()): string {
   if (!date) return 'date unknown';
@@ -12,12 +11,6 @@ export function ago(date: Date | string | null, now = new Date()): string {
   if (ms < HOUR) return `${Math.floor(ms / MIN)} min ago`;
   if (ms < DAY) return `${Math.floor(ms / HOUR)} h ago`;
   return `${Math.floor(ms / DAY)} d ago`;
-}
-
-/** How far a posting is through the 14-day inbox window, 0..1; drawn as a rule of that length. */
-export function ageFraction(date: Date | string | null, now = new Date()): number {
-  if (!date) return 1;
-  return Math.min(1, Math.max(0, (now.getTime() - new Date(date).getTime()) / (WINDOW_DAYS * DAY)));
 }
 
 export function sourcesLine(sources: string[]): string {

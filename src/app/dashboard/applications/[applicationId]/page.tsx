@@ -35,8 +35,11 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   return (
     <article>
       <BackButton fallback="/dashboard/applications" />
-      <p className="meta mt-2">{a.status}{row.cvName ? ` · sent ${row.cvName}` : ''}</p>
-      <h1 className="head mt-2 text-[length:var(--text-2xl)]">{job.title}</h1>
+      <p className="meta mt-3">
+        <span className="rounded-md bg-sky px-2 py-0.5 text-xs font-bold text-ink">{a.status}</span>
+        {row.cvName ? ` · sent ${row.cvName}` : ''}
+      </p>
+      <h1 className="head mt-3 text-[length:var(--text-2xl)]"><span className="mark">{job.title}</span></h1>
       <p className="mt-3 text-lg font-semibold">{job.company}</p>
       <p className="meta mt-1">{placeLine(job.location ?? '', job.workMode)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -45,8 +48,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
           Open posting <ArrowUpRight size={18} aria-hidden />
         </a>
       </div>
-      <div className="mt-5 h-[var(--rule-heavy)] bg-ink" />
-
       <ApplicationDetailForm
         id={a.id}
         status={a.status}
@@ -61,9 +62,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
         {events.length ? (
           <ol className="mt-3">
             {events.map((e, i) => (
-              <li key={`${e.at}-${i}`} className="grid grid-cols-[92px_1fr] gap-3 border-b border-rule-soft py-3">
-                <time dateTime={e.at} className="num text-sm text-ink-faint">{when(e.at)}</time>
-                <p className={e.kind === 'status' ? 'font-semibold' : e.kind === 'follow-up' ? 'text-pen' : ''}>{e.text}</p>
+              <li key={`${e.at}-${i}`} className="grid grid-cols-[92px_1fr] gap-3 border-b-2 border-dashed border-rule-soft py-3">
+                <time dateTime={e.at} className="hand num text-lg text-ink-soft">{when(e.at)}</time>
+                <p className={e.kind === 'status' ? 'font-bold' : e.kind === 'follow-up' ? 'hand text-xl text-pen' : ''}>{e.text}</p>
               </li>
             ))}
           </ol>

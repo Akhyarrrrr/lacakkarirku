@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react';
 import Link from 'next/link';
+import { FitRing } from '@/components/FitRing';
 
 export const metadata = {
   title: { absolute: 'LacakKarirku · Every new job worth your time, in one inbox' },
@@ -21,35 +23,40 @@ const STEPS = [
   },
 ];
 
-function DemoAd({ title, company, place, fit, reason, mark }: { title: string; company: string; place: string; fit: number; reason: string; mark: 'circle' | 'strike' }) {
+const CIRCLE = 'M30 18 C 12 4, 300 -6, 372 26 C 410 44, 404 150, 352 196 C 290 248, 60 246, 22 196 C -6 158, 6 70, 48 40';
+const STRIKE = 'M16 80 C 120 77, 260 74, 386 70';
+const STEP_MARK = ['mark', 'mark mark-pink', 'mark mark-mint'];
+
+function DemoAd({ title, company, place, fit, reason, mark, source, age }: { title: string; company: string; place: string; fit: number; reason: string; mark: 'circle' | 'strike'; source: string; age: string }) {
+  const kept = mark === 'circle';
   return (
-    <figure className={`box relative p-5 ${mark === 'strike' ? 'text-ink-faint' : ''}`}>
-      <div className="flex justify-between text-sm text-ink-soft">
-        <span>{mark === 'circle' ? 'Glints and LinkedIn' : 'JobStreet'}</span>
-        <span className="num">{mark === 'circle' ? '3 h ago' : '2 d ago'}</span>
-      </div>
-      <p className="head mt-3 text-[length:var(--text-xl)]">{title}</p>
+    <figure className={`box relative p-5 pt-6 ${kept ? '' : 'rotate-[1.2deg] text-ink-faint'}`}>
+      <span className="tape absolute -top-3 left-5">via {source}</span>
+      <span className="hand num absolute top-3 right-5 text-lg text-ink-soft">{age}</span>
+      <p className="head mt-3 text-[length:var(--text-xl)]">{kept ? <span className="mark mark-sweep on">{title}</span> : title}</p>
       <p className="mt-2 font-semibold">{company}</p>
       <p className="meta">{place}</p>
-      <div className="mt-4 flex items-end gap-3 border-t border-rule-soft pt-3">
-        <span className="head num text-[length:var(--text-2xl)] leading-none">{fit}<span className="text-base font-semibold text-ink-faint">/5</span></span>
-        <span className="meta pb-0.5">{reason}</span>
+      <div className="mt-4 flex items-center gap-4">
+        <FitRing fit={fit} size={52} label={false} />
+        <span className="flex gap-1.5 text-[15px] leading-snug">
+          {kept && <Check size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-tick" aria-hidden />}
+          {reason}
+        </span>
       </div>
       <svg aria-hidden className="pointer-events-none absolute inset-[-12px] overflow-visible" viewBox="0 0 400 240" preserveAspectRatio="none">
         <path
           className="pen-draw"
           pathLength={1}
-          d={mark === 'circle'
-            ? 'M30 18 C 12 4, 300 -6, 372 26 C 410 44, 404 150, 352 196 C 290 248, 60 246, 22 196 C -6 158, 6 70, 48 40'
-            : 'M16 92 C 120 86, 260 82, 386 76'}
+          d={kept ? CIRCLE : STRIKE}
           fill="none"
-          stroke="var(--pen)"
-          strokeWidth="5"
+          stroke={kept ? 'var(--tick)' : 'var(--ink-soft)'}
+          strokeOpacity={kept ? 1 : 0.7}
+          strokeWidth={kept ? 6 : 4}
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <figcaption className="sr-only">{mark === 'circle' ? 'A demo job, circled to save it' : 'A demo job, struck out to skip it'}</figcaption>
+      <figcaption className="sr-only">{kept ? 'A demo job, circled to save it' : 'A demo job, struck out to skip it'}</figcaption>
     </figure>
   );
 }
@@ -58,15 +65,16 @@ export default function LandingPage() {
   return (
     <div className="mx-auto max-w-5xl px-5 pb-16 pt-[max(env(safe-area-inset-top),20px)] lg:px-10">
       <header className="flex items-center justify-between py-3">
-        <span className="head text-xl">LacakKarirku</span>
-        <Link href="/sign-in" className="btn btn-quiet -mr-3">Sign in</Link>
+        <span className="head text-xl"><span className="mark mark-sky">LacakKarirku</span></span>
+        <Link href="/sign-in" className="btn">Sign in</Link>
       </header>
-      <div className="h-[var(--rule-heavy)] bg-ink" />
 
       <main>
         <section className="grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:py-16">
           <div>
-            <h1 className="head text-[clamp(2.75rem,11vw,5.25rem)]">Every new job worth your time, in one inbox.</h1>
+            <h1 className="head text-[clamp(2.6rem,10vw,4.75rem)]">
+              Every new job worth your time, in <span className="mark mark-sweep on">one inbox.</span>
+            </h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-soft">
               LacakKarirku gathers openings from the sites Indonesians actually use, scores each one against your CV, and lets you
               decide in a swipe. One calm list a day, instead of ten apps.
@@ -77,28 +85,32 @@ export default function LandingPage() {
               </form>
               <Link href="/sign-in" className="btn btn-lg">Sign in</Link>
             </div>
-            <p className="meta mt-3">The demo is a shared account with made-up jobs. It resets every night.</p>
+            <p className="hand mt-4 text-[21px] text-pen">The demo is a shared account with made-up jobs. It resets every night.</p>
           </div>
-          <div className="flex flex-col gap-8 px-3 pt-2" aria-label="How a job looks">
-            <DemoAd title="Frontend Engineer" company="Ruang Reka" place="Hybrid · Jakarta" fit={4} reason="Matches React, TypeScript, Tailwind" mark="circle" />
-            <DemoAd title="Senior Frontend Engineer" company="Nusantara Cloud" place="Remote · Indonesia" fit={4} reason="Asks for 6+ years" mark="strike" />
+          <div className="relative flex flex-col gap-9 px-3 pt-4" aria-label="How a job looks">
+            <DemoAd title="Frontend Engineer" company="Ruang Reka" place="Hybrid · Jakarta" fit={4} reason="Matches React, TypeScript, Tailwind" mark="circle" source="Glints and LinkedIn" age="3 h ago" />
+            <DemoAd title="Senior Frontend Engineer" company="Nusantara Cloud" place="Remote · Indonesia" fit={4} reason="Asks for 6+ years" mark="strike" source="JobStreet" age="2 d ago" />
+            <div aria-hidden className="postit absolute -right-1 -bottom-6 w-44 rotate-[3deg] px-3 py-2 sm:-right-4">
+              <p className="hand text-[22px]">Follow up!</p>
+              <p className="text-sm font-semibold">Studio Sela · today</p>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="how" className="border-t-2 border-ink pt-8">
+        <section aria-labelledby="how" className="pt-10">
           <h2 id="how" className="sr-only">How it works</h2>
-          <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-rule-soft">
-            {STEPS.map((s) => (
-              <div key={s.head} className="md:px-6 md:first:pl-0 md:last:pr-0">
-                <h3 className="head text-[length:var(--text-xl)]">{s.head}</h3>
+          <div className="grid gap-5 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <div key={s.head} className="box p-6">
+                <h3 className="head text-[length:var(--text-xl)]"><span className={STEP_MARK[i]}>{s.head}</span></h3>
                 <p className="mt-3 leading-relaxed text-ink-soft">{s.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section aria-labelledby="built" className="mt-14 border-t border-rule-soft pt-8">
-          <h2 id="built" className="head text-[length:var(--text-lg)]">How it is built</h2>
+        <section aria-labelledby="built" className="mt-14">
+          <h2 id="built" className="head text-[length:var(--text-lg)]"><span className="mark mark-apricot">How it is built</span></h2>
           <p className="mt-3 max-w-prose leading-relaxed text-ink-soft">
             Next.js on Vercel with Postgres on Neon. Collection runs on a schedule on the server and on a laptop for sites that block
             servers; every posting is normalised, deduplicated by fingerprint, checked for liveness and scored with transparent rules,
@@ -107,7 +119,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-rule-soft pt-6 text-sm text-ink-soft">
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-rule-soft pt-6 text-sm text-ink-soft">
         <span>A personal tool by Akhyar</span>
         <a href="https://akhyar.dev" className="underline">akhyar.dev</a>
       </footer>

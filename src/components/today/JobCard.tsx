@@ -1,39 +1,45 @@
+import { Check, MapPin, Minus } from 'lucide-react';
+import { FitRing } from '@/components/FitRing';
 import type { InboxJob } from '@/lib/inbox-sort';
-import { ageFraction, ago, flagSentence, placeLine, sourcesLine } from '@/lib/job-display';
+import { ago, flagSentence, placeLine, sourcesLine } from '@/lib/job-display';
 
-/** One boxed classified ad. Fixed furniture: sources and age, role, company, place, fit, reasons, notices. */
-export function JobCard({ job, now }: { job: InboxJob; now: Date }) {
-  const age = ageFraction(job.postedAt, now);
+/** One job as a planner page: the source taped on, the role highlighted, reasons ticked, the fit circled in marker. */
+export function JobCard({ job, now, top = false }: { job: InboxJob; now: Date; top?: boolean }) {
   return (
-    <article className="box relative flex h-full flex-col overflow-hidden p-5 select-none" aria-label={`${job.title} at ${job.company}`}>
-      <div className="flex items-baseline justify-between gap-3 text-sm text-ink-soft">
-        <span className="truncate">{sourcesLine(job.sources)}</span>
-        <span className="num shrink-0">{ago(job.postedAt, now)}</span>
-      </div>
-      <div className="mt-2 h-[2px] bg-rule-soft" title="Age within the 14-day window">
-        <div className="h-full bg-ink-soft" style={{ width: `${Math.max(3, age * 100)}%` }} />
-      </div>
+    <article className="box relative flex h-full flex-col p-5 pt-6 select-none" aria-label={`${job.title} at ${job.company}`}>
+      <span className="tape absolute -top-3 left-5 max-w-[70%] truncate">via {sourcesLine(job.sources)}</span>
+      <span className="hand num absolute top-3 right-5 text-lg text-ink-soft">{ago(job.postedAt, now)}</span>
 
-      <h2 className="head mt-5 text-[length:var(--text-2xl)]">{job.title}</h2>
-      <p className="mt-3 text-lg font-semibold leading-snug">{job.company}</p>
-      <p className="meta mt-1">{placeLine(job.location, job.workMode)}</p>
-      {job.excerpt && <p className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-ink-soft [@media(max-height:720px)]:hidden">{job.excerpt}</p>}
+      <h2 className="head mt-4 text-[length:var(--text-xl)]">
+        <span className={`mark mark-sweep ${top ? 'on' : ''}`}>{job.title}</span>
+      </h2>
+      <p className="mt-2 text-[17px] font-semibold leading-snug">{job.company}</p>
+      <p className="meta mt-1 flex items-center gap-1.5">
+        <MapPin size={15} aria-hidden className="shrink-0" />
+        <span className="truncate">{placeLine(job.location, job.workMode)}</span>
+      </p>
+      {job.excerpt && <p className="meta mt-3 line-clamp-3 text-[15px] leading-relaxed [@media(max-height:740px)]:hidden">{job.excerpt}</p>}
+
+      {(job.reasons.length > 0 || job.flags.length > 0) && (
+        <ul className="mt-4 flex flex-col gap-2">
+          {job.reasons.slice(0, 3).map((r) => (
+            <li key={r} className="flex gap-2 text-[15px] leading-snug">
+              {r.startsWith('Matches') ? (
+                <Check size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-tick" aria-hidden />
+              ) : (
+                <Minus size={18} strokeWidth={3} className="mt-0.5 shrink-0 text-ink-faint" aria-hidden />
+              )}
+              <span className="line-clamp-2">{r}</span>
+            </li>
+          ))}
+          {job.flags.map((f) => (
+            <li key={f} className="notice self-start">{flagSentence(f)}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-auto pt-4">
-        <div className="flex items-end gap-4 border-t border-rule-soft pt-4">
-          <p className="head num shrink-0 text-[length:var(--text-fit)] leading-none" aria-label={job.fit ? `Fit ${job.fit} of 5` : 'Not scored yet'}>
-            {job.fit ?? '–'}
-            <span className="text-lg font-semibold text-ink-faint">/5</span>
-          </p>
-          <p className="meta line-clamp-3 pb-1">{job.reasons[0] ?? 'Not scored yet. Add your CV or skills in Me.'}</p>
-        </div>
-        {job.flags.length > 0 && (
-          <ul className="mt-3 flex flex-col gap-1">
-            {job.flags.map((f) => (
-              <li key={f} className="notice">{flagSentence(f)}</li>
-            ))}
-          </ul>
-        )}
+        {job.fit ? <FitRing fit={job.fit} /> : <p className="hand text-xl text-ink-soft">Not scored yet. Add your CV in Me.</p>}
       </div>
     </article>
   );

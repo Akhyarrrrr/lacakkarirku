@@ -58,10 +58,9 @@ export default function AuthForm({ mode }: Readonly<{ mode: Mode }>) {
 
   return (
     <div className="w-full max-w-sm">
-      <Link href="/" className="head text-xl">LacakKarirku</Link>
-      <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4" aria-labelledby="auth-title">
-        <h1 id="auth-title" className="head text-[length:var(--text-2xl)]">{TITLES[mode]}</h1>
+      <Link href="/" className="head text-xl"><span className="mark mark-sky">LacakKarirku</span></Link>
+      <form onSubmit={submit} className="box mt-8 flex flex-col gap-4 p-6" aria-labelledby="auth-title">
+        <h1 id="auth-title" className="head text-[length:var(--text-2xl)]"><span className="mark">{TITLES[mode]}</span></h1>
         {mode === 'sign-up' && (
           <label className="block">
             <span className="label">Name</span>
@@ -83,7 +82,7 @@ export default function AuthForm({ mode }: Readonly<{ mode: Mode }>) {
         <button disabled={loading} className="btn btn-pen btn-lg mt-2">{loading ? 'One moment…' : BUTTONS[mode]}</button>
         <p role="status" aria-live="polite" className={`min-h-5 text-sm ${message?.ok === false ? 'font-semibold text-notice' : 'text-ink-soft'}`}>{message?.text}</p>
       </form>
-      <div className="mt-2 flex flex-wrap justify-between gap-3 text-sm">
+      <div className="mt-4 flex flex-wrap justify-between gap-3 px-1 text-sm font-semibold">
         {mode === 'sign-in' ? <Link className="underline" href="/forgot-password">Forgot password?</Link> : <Link className="underline" href="/sign-in">Back to sign in</Link>}
         {mode === 'sign-in' && searchParams.get('demo') !== 'off' && <Link className="underline" href="/">Try the demo instead</Link>}
       </div>

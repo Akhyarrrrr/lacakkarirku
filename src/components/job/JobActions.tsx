@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Circle } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -84,11 +84,11 @@ export function JobActions({ jobId, link, application, cvs, hasAiBrief }: Props)
         </a>
         {status ? (
           <Link className="btn btn-lg" href={`/dashboard/applications/${application!.id}`}>
-            <Circle size={16} strokeWidth={2.6} className="text-pen" aria-hidden /> {status}
+            <Check size={18} strokeWidth={3} className="text-tick" aria-hidden /> {status}
           </Link>
         ) : (
           <button className="btn btn-lg btn-pen" onClick={save} disabled={!!busy}>
-            <Circle size={16} strokeWidth={2.6} aria-hidden /> {busy === 'save' ? 'Saving…' : 'Save'}
+            <Bookmark size={18} strokeWidth={2.6} aria-hidden /> {busy === 'save' ? 'Saving…' : 'Save'}
           </button>
         )}
       </div>

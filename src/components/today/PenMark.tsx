@@ -1,4 +1,4 @@
-// The user's own marks on an ad: a ballpoint circle to keep it, a strike to skip it.
+// The user's own marks on a job: a green marker circle to keep it, a pencil strike to skip it.
 // `progress` 0..1 is how much of the stroke is drawn, so the mark follows the finger while dragging.
 
 const PATHS = {
@@ -13,8 +13,9 @@ export function PenMark({ kind, progress, animate }: { kind: 'circle' | 'strike'
       <path
         d={PATHS[kind]}
         fill="none"
-        stroke="var(--pen)"
-        strokeWidth="5"
+        stroke={kind === 'circle' ? 'var(--tick)' : 'var(--ink-soft)'}
+        strokeOpacity={kind === 'circle' ? 1 : 0.7}
+        strokeWidth={kind === 'circle' ? 6 : 4}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
         pathLength={1}

@@ -1,7 +1,9 @@
 import { Link2 } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { FitRing } from '@/components/FitRing';
 import JobsFilterBar from '@/components/JobsFilterBar';
+import { PageHeader } from '@/components/PageHeader';
 import { auth } from '@/lib/auth-session';
 import { ago, placeLine } from '@/lib/job-display';
 import { jobSources, readFilters, searchJobs } from '@/lib/search-jobs';
@@ -18,43 +20,34 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="head text-[length:var(--text-2xl)]">Search</h1>
-          <Link className="btn btn-quiet -mr-3" href="/dashboard/add">
-            <Link2 size={18} aria-hidden /> Add from link
-          </Link>
-        </div>
-        <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
-      </header>
+      <PageHeader title="Search" mark="mark mark-pink">
+        <Link className="btn btn-quiet -mr-3 shrink-0" href="/dashboard/add">
+          <Link2 size={18} aria-hidden /> Add from link
+        </Link>
+      </PageHeader>
       <JobsFilterBar filters={filters} sources={sources} />
 
       <p className="meta num mt-4" aria-live="polite">
         {results.length === 60 ? 'Top 60 jobs' : `${results.length} ${results.length === 1 ? 'job' : 'jobs'}`}, best fit first
       </p>
       {results.length ? (
-        <ul className="mt-2 border-t-2 border-ink">
+        <ul className="mt-3 flex flex-col gap-3">
           {results.map((j) => (
-            <li key={j.id} className="border-b border-rule-soft">
-              <Link href={`/dashboard/jobs/${j.id}`} className="grid grid-cols-[1fr_auto] gap-4 py-4">
+            <li key={j.id}>
+              <Link href={`/dashboard/jobs/${j.id}`} className="box grid grid-cols-[1fr_auto] gap-4 p-4 transition-transform active:translate-y-0.5">
                 <div className="min-w-0">
-                  <p className={`head text-[length:var(--text-lg)] ${j.skipped ? 'text-ink-faint line-through decoration-pen decoration-2' : ''}`}>{j.title}</p>
+                  <p className={`head text-[length:var(--text-lg)] ${j.skipped ? 'text-ink-faint line-through decoration-ink-faint decoration-2' : ''}`}>
+                    {j.status ? <span className="mark mark-mint">{j.title}</span> : j.title}
+                  </p>
                   <p className="mt-1 truncate font-semibold">{j.company}</p>
                   <p className="meta truncate">
                     {placeLine(j.location ?? '', j.workMode)} · <span className="num">{ago(j.postedAt, now)}</span>
                   </p>
                 </div>
-                <div className="flex flex-col items-end justify-between">
-                  <p className="head num relative text-[length:var(--text-xl)] leading-none">
-                    {j.fit ?? '–'}
-                    {j.status && (
-                      <svg aria-hidden viewBox="0 0 60 50" className="pointer-events-none absolute -inset-x-3 -inset-y-2 h-[calc(100%+16px)] w-[calc(100%+24px)]">
-                        <path d="M8 14 C 14 2, 52 2, 56 20 C 60 40, 20 50, 8 36 C 2 28, 4 18, 14 10" fill="none" stroke="var(--pen)" strokeWidth="2.5" strokeLinecap="round" />
-                      </svg>
-                    )}
-                    <span className="sr-only">{j.fit ? ` fit of 5` : ' not scored'}{j.status ? `, ${j.status}` : ''}{j.skipped ? ', skipped' : ''}</span>
-                  </p>
-                  <p className="text-xs text-ink-faint">{j.sources[0]}{j.sources.length > 1 ? ` +${j.sources.length - 1}` : ''}</p>
+                <div className="flex flex-col items-end justify-between gap-2">
+                  <FitRing fit={j.fit} size={44} label={false} />
+                  <span className="sr-only">{j.status ? `${j.status}` : ''}{j.skipped ? ', skipped' : ''}</span>
+                  <p className="text-xs font-semibold text-ink-faint">{j.sources[0]}{j.sources.length > 1 ? ` +${j.sources.length - 1}` : ''}</p>
                 </div>
               </Link>
             </li>

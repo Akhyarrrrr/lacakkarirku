@@ -7,7 +7,7 @@ import { InstallGuide } from '@/components/me/InstallGuide';
 import { ShortcutGuide } from '@/components/me/ShortcutGuide';
 import { SignOutButton } from '@/components/me/SignOutButton';
 import { SourcesHealth } from '@/components/me/SourcesHealth';
-import { ThemeToggle } from '@/components/me/ThemeToggle';
+import { PageHeader } from '@/components/PageHeader';
 import { currentUser } from '@/lib/auth-session';
 import { db } from '@/lib/db';
 import { isDemoUser } from '@/lib/demo';
@@ -37,10 +37,7 @@ export default async function MePage() {
 
   return (
     <>
-      <header>
-        <h1 className="head text-[length:var(--text-2xl)]">Me</h1>
-        <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
-      </header>
+      <PageHeader title="Me" mark="mark mark-mint" note="Tune what the app looks for." />
 
       <Section id="look-for" title="What to look for">
         <CareerProfileForm
@@ -75,10 +72,6 @@ export default async function MePage() {
 
       <Section id="sources" title="Sources">
         <SourcesHealth />
-      </Section>
-
-      <Section id="appearance" title="Appearance">
-        <ThemeToggle />
       </Section>
 
       <Section id="account" title="Account">

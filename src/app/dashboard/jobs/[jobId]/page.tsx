@@ -1,6 +1,8 @@
 import { and, desc, eq } from 'drizzle-orm';
+import { Check, Minus } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 import { BackButton } from '@/components/BackButton';
+import { FitRing } from '@/components/FitRing';
 import { JobActions } from '@/components/job/JobActions';
 import { auth } from '@/lib/auth-session';
 import { db } from '@/lib/db';
@@ -45,31 +47,36 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
   return (
     <article>
       <BackButton fallback="/dashboard" />
-      <p className="meta num mt-2">
-        Posted {ago(job.postedAt ?? job.createdAt, now)} · seen {ago(job.lastSeenAt, now)} on {sourcesLine(sources)}
+      <span className="tape mt-4">via {sourcesLine(sources)}</span>
+      <p className="meta num mt-3">
+        Posted {ago(job.postedAt ?? job.createdAt, now)} · seen {ago(job.lastSeenAt, now)}
       </p>
-      <h1 className="head mt-2 text-[length:var(--text-2xl)]">{job.title}</h1>
+      <h1 className="head mt-2 text-[length:var(--text-2xl)]"><span className="mark">{job.title}</span></h1>
       <p className="mt-3 text-lg font-semibold">{job.company}</p>
       <p className="meta mt-1">
         {placeLine(job.location ?? '', job.workMode)}
         {salary && <> · <span className="num">{salary}</span></>}
       </p>
       {job.liveStatus === 'closed' && <p className="notice mt-3 inline-block">This posting looks closed.</p>}
-      <div className="mt-5 h-[var(--rule-heavy)] bg-ink" />
-
-      <section aria-labelledby="fit-heading" className="mt-5 grid grid-cols-[auto_1fr] gap-x-5">
-        <p className="head num text-[length:var(--text-fit)] leading-none" aria-hidden>
-          {fit ?? '–'}
-          <span className="text-lg font-semibold text-ink-faint">/5</span>
-        </p>
-        <div>
-          <h2 id="fit-heading" className="text-lg font-bold">{fitLabel(fit)}{fit ? <span className="sr-only">, {fit} of 5</span> : null}</h2>
-          <p className="meta">{match ? methodLine(match.method) : 'Add your CV or skills in Me to get a score.'}</p>
+      <section aria-labelledby="fit-heading" className="box mt-6 p-5">
+        <div className="flex items-center gap-4">
+          <FitRing fit={fit} size={64} label={false} />
+          <div>
+            <h2 id="fit-heading" className="text-lg font-bold">{fitLabel(fit)}{fit ? <span className="sr-only">, {fit} of 5</span> : null}</h2>
+            <p className="meta">{match ? methodLine(match.method) : 'Add your CV or skills in Me to get a score.'}</p>
+          </div>
         </div>
         {(reasons.length > 0 || flags.length > 0) && (
-          <ul className="col-span-2 mt-4 flex flex-col gap-2">
+          <ul className="mt-4 flex flex-col gap-2">
             {reasons.map((r) => (
-              <li key={r} className="text-[15px] leading-relaxed">{r}</li>
+              <li key={r} className="flex gap-2 text-[15px] leading-relaxed">
+                {r.startsWith('Matches') ? (
+                  <Check size={18} strokeWidth={3} className="mt-1 shrink-0 text-tick" aria-hidden />
+                ) : (
+                  <Minus size={18} strokeWidth={3} className="mt-1 shrink-0 text-ink-faint" aria-hidden />
+                )}
+                {r}
+              </li>
             ))}
             {flags.map((f) => (
               <li key={f} className="notice self-start">{flagSentence(f)}</li>
@@ -78,7 +85,7 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
         )}
       </section>
       {match?.summary && (
-        <section aria-label="Evaluation summary" className="mt-4 rounded-[var(--radius-control)] bg-pen-wash/60 p-4">
+        <section aria-label="Evaluation summary" className="postit mt-5 p-4">
           <p className="text-[15px] leading-relaxed">{match.summary}</p>
         </section>
       )}
@@ -92,8 +99,8 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
         hasAiBrief={hasAiBrief || demo}
       />
 
-      <section aria-labelledby="posting" className="mt-8 border-t border-rule-soft pt-6">
-        <h2 id="posting" className="head text-[length:var(--text-lg)]">The posting</h2>
+      <section aria-labelledby="posting" className="mt-10">
+        <h2 id="posting" className="head text-[length:var(--text-lg)]"><span className="mark mark-sky">The posting</span></h2>
         <div className="mt-3 max-w-prose whitespace-pre-line text-[15px] leading-relaxed">
           {job.description?.trim() || 'The source did not include a description. Open the posting to read it in full.'}
         </div>

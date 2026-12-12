@@ -5,8 +5,8 @@
 Live: [lacakkarirku.vercel.app](https://lacakkarirku.vercel.app) · press **Try the demo** for a shared account with made-up jobs (it resets every night).
 
 <p>
-  <img src="docs/screenshots/today.png" width="240" alt="Today: one boxed job ad with its fit score, Skip and Save buttons">
-  <img src="docs/screenshots/today-swipe.png" width="240" alt="Swiping a job right draws a blue pen circle around it">
+  <img src="docs/screenshots/today.png" width="240" alt="Today: one job card with its source taped on, the role highlighted and the fit circled, with Skip and Save">
+  <img src="docs/screenshots/today-swipe.png" width="240" alt="Swiping a job right draws a green marker circle around it">
   <img src="docs/screenshots/application.png" width="240" alt="An application with status, follow-up date and timeline">
 </p>
 
@@ -26,7 +26,7 @@ What I wanted instead:
 | | |
 |---|---|
 | **Collect** | Server sources every morning; a small collector on my laptop for sites that block servers; job-alert emails for sites with no other way in; and any job link shared from the phone. |
-| **Triage** | Today shows the new jobs, best fit first. Swipe right (or press →) to save — the pen circles the ad. Swipe left to skip — the pen strikes it out. Undo for five seconds. |
+| **Triage** | Today shows the new jobs, best fit first. Swipe right (or press →) to save — a green marker circles the card. Swipe left to skip — a pencil strikes it out. Undo for five seconds. |
 | **Score** | Rules compare the posting with your default CV and search profile and give 1–5 with plain reasons and warnings (too senior, remote only in another country). An AI brief is optional for jobs worth a closer read; [career-ops](https://github.com/career-ops-hq/career-ops) can run a deep evaluation and its score flows back in. |
 | **Track** | Saved → Applied → Assessment / Interview → Offer / Rejected. Record which CV you sent, set a follow-up date (also as a calendar file), and every change lands on a timeline. |
 | **Notify** | Installable on iPhone as a web app. A morning digest, follow-up reminders, and a heads-up when a job fits well (three a day at most). |
@@ -64,7 +64,7 @@ Every source reports its last run on the Me screen in plain words: "Blocked by t
 - **Normalise and dedupe:** every posting gets a fingerprint from its normalised company and title, so the same job on LinkedIn and Glints becomes one row with two sources.
 - **Scoring is rules first**: skills found in the posting against skills from the CV and search profile, seniority and years asked, remote scope. The AI (Groq, `gpt-oss-120b`) only writes a short brief on request, capped per day.
 - **No auto-apply.** The app never applies for you; applying stays a human act.
-- **The design** is a newspaper's job-classifieds page: newsprint grey, black ink, one blue ballpoint for what you choose. Each job is a boxed ad; condensed Archivo headlines, tabular numbers, a thin rule showing the ad's age.
+- **The design** is a highlighter planner: white dotted paper, navy ink, highlighter colours for state (lemon for the primary action and today's pick, sky, pink and mint for the application stages), and a pink marker for your own notes — the fit score circled by hand, follow-ups on a sticky note, a handwritten “Saved!” after each decision. Gabarito for type, Caveat for the handwriting. Light only, on purpose: job hunting is tiring enough.
 
 ## Decisions worth explaining
 
@@ -116,5 +116,5 @@ Apply the SQL files in `drizzle/` in order to an empty database, one at a time: 
   <img src="docs/screenshots/search.png" width="200" alt="Search with filters">
   <img src="docs/screenshots/job.png" width="200" alt="Job detail with fit and actions">
   <img src="docs/screenshots/applications.png" width="200" alt="Applications by stage">
-  <img src="docs/screenshots/me-dark.png" width="200" alt="Me screen in dark mode">
+  <img src="docs/screenshots/me.png" width="200" alt="Me: what to look for, CVs, notifications">
 </p>

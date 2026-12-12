@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { BackButton } from '@/components/BackButton';
 import CVUploadForm from '@/components/CVUploadForm';
+import { PageHeader } from '@/components/PageHeader';
 import { auth } from '@/lib/auth-session';
 import { asExperienceArray, asStringArray } from '@/lib/cv-types';
 import { db } from '@/lib/db';
@@ -38,10 +39,7 @@ export default async function CVPage() {
   return (
     <>
       <BackButton fallback="/dashboard/profile" label="Me" />
-      <header className="mt-2">
-        <h1 className="head text-[length:var(--text-2xl)]">CVs</h1>
-        <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
-      </header>
+      <div className="mt-2"><PageHeader title="CVs" mark="mark mark-apricot" /></div>
       <p className="meta mt-4 max-w-prose">Every job is scored against the skills in your default CV. When you apply, you pick which CV you sent.</p>
 
       {cvs.length > 0 && (
@@ -57,7 +55,7 @@ export default async function CVPage() {
                     <p className="meta">{cv.targetRole || 'No target role'} · read {cv.parsedAt ? shortDate(cv.parsedAt) : 'not yet'}</p>
                   </div>
                   {cv.isDefault ? (
-                    <span className="chip shrink-0 border-pen bg-pen-wash">Default</span>
+                    <span className="chip shrink-0 border-ink bg-lemon">Default</span>
                   ) : (
                     <form action={makeDefault}>
                       <input type="hidden" name="cvId" value={cv.id} />

@@ -1,45 +1,55 @@
 /*
- * LacakKarirku design tokens: "The Saturday Classifieds".
- * Newsprint and ink; one ballpoint blue for the user's own marks (circle, strike, follow-ups, primary action).
- * Plain CSS custom properties so the static mockup (docs/design/mockup.html) and the app share one source.
+ * LacakKarirku design tokens: "The Highlighter Planner".
+ * White dotted paper, navy ink, highlighter colours for state, a pink marker for the user's own notes.
+ * Light only, on purpose: job hunting is tiring, the app should feel bright.
  */
 
 :root {
   color-scheme: light;
 
-  /* Ink ramp: the only neutrals. Paper → ink. */
-  --paper: #edece7;
-  --paper-raised: #f5f4f0;
-  --paper-sunk: #e3e2dc;
-  --rule-soft: #cfcdc5;
-  --rule: #a9a69d;
-  --ink-faint: #6e6b64;
-  --ink-soft: #4f4d47;
-  --ink: #151515;
+  /* Paper and ink */
+  --paper: #ffffff;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f2f4f9;
+  --dot: #d9deeb;
+  --rule-soft: #e1e5ef;
+  --rule: #b8bed2;
+  --ink-faint: #646a8a;
+  --ink-soft: #4a5070;
+  --ink: #1d2240;
 
-  /* The ballpoint: user decisions and the primary action only. */
-  --pen: #2340c8;
-  --pen-press: #1b33a6;
-  --pen-wash: #dfe3f6;
+  /* Highlighters: fills behind ink, never text colours */
+  --hl-lemon: #fff06a;
+  --hl-lemon-deep: #e9d64a;
+  --hl-mint: #8ff5c9;
+  --hl-pink: #ffb3da;
+  --hl-sky: #a9dcff;
+  --hl-apricot: #ffd29e;
+
+  /* Markers: the user's own handwriting (circles, notes, due dates) */
+  --pen: #c41e63;
+  --pen-press: #a5154f;
+  --pen-wash: var(--hl-lemon);
   --on-pen: #ffffff;
+  --tick: #12945f;
+  --sticky: #fff3a3;
 
-  /* Notices printed in the ad (flags). Ink-led, never a second accent. */
-  --notice: #8a3b12;
-  --notice-wash: #f1e4d8;
+  /* Notices printed on a job (flags) */
+  --notice: #7a3410;
+  --notice-wash: #ffe7c7;
 
   /* Type */
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --wdth-condensed: 72;
-  --wdth-normal: 100;
+  --font-sans: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.875rem;  /* 14 */
   --text-md: 1rem;      /* 16 */
   --text-lg: 1.25rem;   /* 20 */
-  --text-xl: 1.75rem;   /* 28 */
-  --text-2xl: 2.25rem;  /* 36 */
-  --text-fit: 3.5rem;   /* 56, the one large figure on Today */
-  --leading-tight: 0.95;
-  --leading-body: 1.45;
+  --text-xl: 1.625rem;  /* 26 */
+  --text-2xl: 2rem;     /* 32 */
+  --text-fit: 2.25rem;  /* 36, the handwritten fit number */
+  --leading-tight: 1.05;
+  --leading-body: 1.5;
 
   /* 4-pt spacing */
   --space-1: 4px;
@@ -52,65 +62,29 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Rules (three weights, like boxed classified ads) and corners */
+  /* Lines and corners */
   --rule-hair: 1px;
   --rule-box: 2px;
-  --rule-heavy: 4px;
-  --radius-none: 0;
-  --radius-control: 10px;
-  --radius-sheet: 18px;
+  --radius-control: 14px;
+  --radius-sheet: 20px;
+  --shadow-card: 0 10px 24px rgb(29 34 64 / 0.09);
+  --shadow-lift: 0 16px 34px rgb(29 34 64 / 0.16);
 
   /* Motion */
   --dur-fast: 150ms;
   --dur-base: 200ms;
-  --dur-slow: 250ms;
+  --dur-slow: 260ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* Swipe release: a light spring, overshoots once. */
   --spring-swipe: linear(0, 0.36 9%, 0.74 19%, 0.98 30%, 1.06 39%, 1.05 47%, 1.01 60%, 0.995 75%, 1);
+  --pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --dur-swipe: 420ms;
   --dur-pen: 380ms;
+  --dur-sweep: 650ms;
 
   /* Touch */
   --tap: 44px;
   --tap-primary: 56px;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #121211;
-  --paper-raised: #1b1b19;
-  --paper-sunk: #0b0b0a;
-  --rule-soft: #2e2d2a;
-  --rule: #4a4843;
-  --ink-faint: #8d8a82;
-  --ink-soft: #b4b1a8;
-  --ink: #ebe9e2;
-  --pen: #8197ff;
-  --pen-press: #a3b2ff;
-  --pen-wash: #1d2347;
-  --on-pen: #0b0f26;
-  --notice: #f0a36f;
-  --notice-wash: #2c1d12;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #121211;
-    --paper-raised: #1b1b19;
-    --paper-sunk: #0b0b0a;
-    --rule-soft: #2e2d2a;
-    --rule: #4a4843;
-    --ink-faint: #8d8a82;
-    --ink-soft: #b4b1a8;
-    --ink: #ebe9e2;
-    --pen: #8197ff;
-    --pen-press: #a3b2ff;
-    --pen-wash: #1d2347;
-    --on-pen: #0b0f26;
-    --notice: #f0a36f;
-    --notice-wash: #2c1d12;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,5 +94,6 @@
     --dur-slow: 0ms;
     --dur-swipe: 0ms;
     --dur-pen: 0ms;
+    --dur-sweep: 0ms;
   }
 }

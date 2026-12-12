@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import { Caveat, Gabarito } from 'next/font/google';
 import './globals.css';
 
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
+const gabarito = Gabarito({ subsets: ['latin'], variable: '--font-gabarito', display: 'swap' });
+const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-caveat', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.BETTER_AUTH_URL || 'https://lacakkarirku.vercel.app'),
@@ -17,21 +18,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#edece7' },
-    { media: '(prefers-color-scheme: dark)', color: '#121211' },
-  ],
+  themeColor: '#ffffff',
 };
-
-// Applies the saved theme before first paint, so there is no flash.
-const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={archivo.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" className={`${gabarito.variable} ${caveat.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

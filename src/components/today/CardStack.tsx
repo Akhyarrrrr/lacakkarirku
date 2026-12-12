@@ -1,6 +1,6 @@
 'use client';
 
-import { Circle, X } from 'lucide-react';
+import { Bookmark, Info, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -54,6 +54,8 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
   const samples = useRef<{ x: number; t: number }[]>([]);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const top = queue[0];
+  const hour = Number(now.toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Jakarta' }));
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const busy = phase === 'mark' || phase === 'exit';
 
   function showToast(t: Toast) {
@@ -175,18 +177,15 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
         <p className="meta num">
           {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' })}
         </p>
-        <div className="mt-1 flex items-end justify-between gap-3">
-          <h1 className="head text-[length:var(--text-2xl)]">Today</h1>
-          <p className="num pb-0.5 text-sm text-ink-soft">
-            <strong className="text-ink"><CountUp to={newCount} reduced={reduced} /></strong> new since yesterday · {queue.length} left
-          </p>
-        </div>
-        <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
+        <h1 className="head mt-1 text-[length:var(--text-2xl)]">{greeting}</h1>
+        <p className="hand num mt-1 text-[22px] text-pen">
+          <CountUp to={newCount} reduced={reduced} /> new since yesterday{queue.length ? `, ${queue.length} to go` : ''}
+        </p>
       </header>
       {children}
 
       {top ? (
-        <section aria-label="Jobs to review" className="mt-6 flex flex-1 flex-col">
+        <section aria-label="Jobs to review" className="mt-7 flex flex-1 flex-col">
           <div className="relative max-h-[520px] min-h-[300px] flex-1 lg:h-[520px] lg:flex-none">
             {queue[1] && (
               <div
@@ -214,7 +213,7 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
               className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
               style={cardStyle}
             >
-              <JobCard job={top} now={now} />
+              <JobCard job={top} now={now} top />
               <PenMark kind={mark.kind as 'circle' | 'strike' | null} progress={mark.progress} animate={mark.animate} />
             </div>
           </div>
@@ -222,22 +221,28 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
 
           <div className="mt-5 grid grid-cols-[1fr_auto_1fr] gap-3">
             <button className="btn btn-lg" onClick={() => decide('skip', false)} disabled={busy}>
-              <X size={20} aria-hidden /> Skip
+              <X size={20} strokeWidth={2.6} aria-hidden /> Skip
             </button>
-            <Link className="btn btn-lg btn-quiet" href={`/dashboard/jobs/${top.id}`}>Details</Link>
+            <Link className="btn btn-lg w-14 px-0" href={`/dashboard/jobs/${top.id}`} aria-label="Details">
+              <Info size={20} strokeWidth={2.4} aria-hidden />
+            </Link>
             <button className="btn btn-lg btn-pen" onClick={() => decide('save', false)} disabled={busy}>
-              <Circle size={18} strokeWidth={2.6} aria-hidden /> Save
+              <Bookmark size={19} strokeWidth={2.6} aria-hidden /> Save
             </button>
           </div>
         </section>
       ) : (
-        <section className="box mt-6 p-6">
-          <h2 className="head text-[length:var(--text-xl)]">You&apos;re done for today</h2>
+        <section className="box mt-7 flex flex-col items-center px-6 py-8 text-center">
+          <svg aria-hidden width="76" height="76" viewBox="0 0 80 80" fill="none">
+            <rect x="10" y="10" width="60" height="60" rx="12" stroke="var(--ink)" strokeWidth="4" />
+            <path className="pen-draw" pathLength={1} d="M22 42l12 12 26-30" stroke="var(--tick)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <h2 className="head mt-4 text-[length:var(--text-xl)]">All caught up for today</h2>
+          <p className="hand mt-1 text-[22px] text-pen">Nice work. New picks land every morning.</p>
           <p className="meta mt-3 max-w-prose">
-            Last collection {lastRun ? ago(lastRun, now) : 'not run yet'}. New jobs arrive every morning, and a job that fits you well
-            comes as a notification.
+            Last collection {lastRun ? ago(lastRun, now) : 'not run yet'}. A job that fits you well also comes as a notification.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link className="btn btn-pen" href="/dashboard/jobs">Search all jobs</Link>
             <Link className="btn" href="/dashboard/applications">Applications</Link>
           </div>
@@ -250,14 +255,16 @@ export function CardStack({ jobs, newCount, lastRun, nowIso, children }: { jobs:
         className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-6"
       >
         {toast && (
-          <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[var(--radius-control)] bg-ink py-2 pl-4 pr-2 text-paper shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-            <p className="min-w-0 flex-1 text-sm">
-              <span className="font-semibold">{toast.text}</span>
-              {toast.undo && <span className="block truncate opacity-75">{toast.job.title}</span>}
-            </p>
+          <div className="box pointer-events-auto flex w-full max-w-md items-center gap-3 py-2 pl-4 pr-2 shadow-[var(--shadow-lift)]">
             {toast.undo && (
-              <button className="btn btn-quiet min-h-10 text-paper hover:bg-white/10" onClick={undo}>Undo</button>
+              <span key={toast.job.id + toast.undo} className={`hand stamp shrink-0 text-[30px] ${toast.undo === 'save' ? 'text-tick' : 'text-ink-soft'}`}>
+                {toast.undo === 'save' ? 'Saved!' : 'Skipped'}
+              </span>
             )}
+            <p className="min-w-0 flex-1 text-sm">
+              {toast.undo ? <span className="block truncate text-ink-soft">{toast.job.title}</span> : <span className="font-semibold">{toast.text}</span>}
+            </p>
+            {toast.undo && <button className="btn btn-quiet min-h-10" onClick={undo}>Undo</button>}
           </div>
         )}
       </div>

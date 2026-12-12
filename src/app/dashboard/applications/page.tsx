@@ -4,10 +4,13 @@ import { redirect } from 'next/navigation';
 import { STAGES, defaultStage, stageOf, type StageKey } from '@/lib/application-stages';
 import { auth } from '@/lib/auth-session';
 import { db } from '@/lib/db';
+import { PageHeader } from '@/components/PageHeader';
 import { ago, shortDate } from '@/lib/job-display';
 import { applications, jobs } from '@/lib/schema';
 
 export const dynamic = 'force-dynamic';
+
+const HL: Record<StageKey, string> = { saved: 'bg-lemon', applied: 'bg-sky', process: 'bg-pink', closed: 'bg-mint' };
 export const metadata = { title: 'Applications' };
 
 function nextAction(a: { status: string; followUpAt: Date | null; appliedAt: Date | null; createdAt: Date | null; lastStatusChangedAt: Date | null }, now: Date) {
@@ -50,20 +53,21 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <header>
-        <h1 className="head text-[length:var(--text-2xl)]">Applications</h1>
-        <div className="mt-3 h-[var(--rule-heavy)] bg-ink" />
-      </header>
-      <nav aria-label="Stages" className="mt-4 grid grid-cols-4 rounded-[var(--radius-control)] border-2 border-ink p-1">
+      <PageHeader
+        title="Applications"
+        mark="mark mark-sky"
+        note={rows.length ? `${counts.applied + counts.process} moving, ${counts.process} in process. Keep going!` : 'Your saved jobs will land here.'}
+      />
+      <nav aria-label="Stages" className="mt-5 grid grid-cols-4 gap-2">
         {STAGES.map((s) => (
           <Link
             key={s.key}
             href={`/dashboard/applications?stage=${s.key}`}
             aria-current={s.key === stage ? 'page' : undefined}
-            className={`flex min-h-11 flex-col items-center justify-center rounded-[6px] px-1 text-center text-[13px] font-semibold leading-tight ${s.key === stage ? 'bg-ink text-paper' : 'text-ink-soft'}`}
+            className={`flex min-h-14 flex-col items-center justify-center rounded-[var(--radius-control)] border-2 px-1 text-center text-[13px] font-bold leading-tight transition-colors ${s.key === stage ? `border-ink ${HL[s.key]} text-ink` : 'border-rule-soft bg-paper text-ink-soft hover:border-rule'}`}
           >
             <span>{s.label}</span>
-            <span className="num text-xs font-normal opacity-80">{counts[s.key]}</span>
+            <span className="hand num text-[20px] leading-none">{counts[s.key]}</span>
           </Link>
         ))}
       </nav>
@@ -74,20 +78,20 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
             const next = nextAction(a, now);
             return (
               <li key={a.id}>
-                <Link href={`/dashboard/applications/${a.id}`} className="box block p-4">
+                <Link href={`/dashboard/applications/${a.id}`} className="box block p-4 transition-transform active:translate-y-0.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate font-semibold">{a.company}</p>
-                    <span className="shrink-0 text-sm text-ink-soft">{a.status}</span>
+                    <p className="truncate font-semibold text-ink-soft">{a.company}</p>
+                    <span className={`shrink-0 rounded-md px-2 text-xs font-bold ${HL[stageOf(a.status)]}`}>{a.status}</span>
                   </div>
                   <p className="head mt-1 text-[length:var(--text-lg)]">{a.title}</p>
-                  <p className={`num mt-2 text-sm ${next.urgent ? 'font-semibold text-pen' : 'text-ink-soft'}`}>{next.text}</p>
+                  <p className={next.urgent ? 'hand num mt-1.5 text-xl text-pen' : 'num mt-2 text-sm text-ink-soft'}>{next.text}</p>
                 </Link>
               </li>
             );
           })}
         </ul>
       ) : (
-        <div className="box mt-4 p-5">
+        <div className="box mt-5 p-5">
           <p className="font-semibold">Nothing {stage === 'process' ? 'in process' : stage === 'closed' ? 'closed' : stage} yet.</p>
           <p className="meta mt-1">
             {stage === 'saved' ? 'Swipe right on Today to save a job here.' : 'Open a saved job and tap “I applied” to move it along.'}
