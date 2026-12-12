@@ -100,7 +100,7 @@ Environment in `.env.local`:
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | The shared demo account (`npx tsx scripts/seed-demo.ts` creates it) |
 | `CAREER_OPS_DIR` | Laptop only: path to a career-ops checkout to sync with |
 
-Apply the SQL files in `drizzle/` in order to an empty database. The laptop collector runs with `npx tsx collector/run.ts`.
+Apply the SQL files in `drizzle/` in order to an empty database, one at a time: `npx tsx scripts/apply-sql.ts drizzle/0000_wonderful_swordsman.sql`. The laptop collector runs with `npx tsx collector/run.ts`.
 
 ## Limits
 

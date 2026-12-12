@@ -40,14 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
-.env*
-
-# archived prototype build output
+# local tool scratch (delete these folders by hand when done)
 /preview/
 /.superpowers/
+/.impeccable/
 
 # laptop collector output
 /collector/collector.log
-/.impeccable/
 /collector/.career-ops-sync.json

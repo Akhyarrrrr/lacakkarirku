@@ -21,7 +21,6 @@ const out = [
   ['public/icons/icon-512.png', 512, 0],
   ['public/icons/maskable-512.png', 512, 72],
   ['public/icons/apple-touch-icon.png', 180, 24],
-  ['public/icon-192.png', 192, 0],
 ];
 for (const [file, size, pad] of out) {
   await sharp(Buffer.from(mark(pad))).resize(size, size).png().toFile(file);
